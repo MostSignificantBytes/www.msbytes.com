@@ -5,6 +5,7 @@
 // - le plan du site liste toutes les pages publiées, et seulement elles.
 import fs from 'node:fs'
 import path from 'node:path'
+import { indexable } from '../src/utils/indexation.mjs'
 
 const DIST = 'dist'
 const SITE = 'https://www.msbytes.com'
@@ -31,9 +32,12 @@ for (const file of pages) {
     for (const m of html.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)) {
         try { JSON.parse(m[1]) } catch { fail(`${url} : données structurées (JSON-LD) invalides`) }
     }
-    // Le site de production ne doit jamais être exclu des moteurs de recherche (noindex réservé à la recette et aux aperçus)
+    // En production, seules les pages hors index (src/utils/indexation.mjs) portent noindex ; hors production, toutes
     const production = !process.env.CONTEXT || process.env.CONTEXT === 'production'
-    if (production && /<meta name="robots" content="[^"]*noindex/.test(html)) fail(`${url} : balise noindex dans un build de production`)
+    const noindex = /<meta name="robots" content="[^"]*noindex/.test(html)
+    if (production && noindex && indexable(url)) fail(`${url} : balise noindex dans un build de production`)
+    if (production && !noindex && !indexable(url)) fail(`${url} : balise noindex absente (page exclue des moteurs de recherche)`)
+    if (production && noindex && /noindex, nofollow/.test(html)) fail(`${url} : nofollow en production (les liens doivent rester suivis)`)
     if (!production && !/<meta name="robots" content="[^"]*noindex/.test(html)) fail(`${url} : balise noindex absente hors production`)
     if (/chrome-extension:|moz-extension:/.test(html)) fail(`${url} : référence à une extension de navigateur (fichier enregistré depuis un navigateur ?)`)
     if (!/<main[\s>]/.test(html)) fail(`${url} : zone principale <main> absente`)
@@ -73,9 +77,9 @@ for (const icon of manifest.icons) {
     if (/\s/.test(icon.purpose || '')) fail(`manifeste : usages combinés « ${icon.purpose} » pour ${icon.src}`)
 }
 
-// Plan du site : toutes les pages publiées (hors 404) et seulement elles
+// Plan du site : toutes les pages publiées et indexables (hors 404) et seulement elles
 const listed = [...fs.readFileSync(path.join(DIST, 'sitemap-0.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(SITE, ''))
-const published = pages.map(pageUrl).filter((u) => !u.startsWith('/404'))
+const published = pages.map(pageUrl).filter((u) => !u.startsWith('/404') && indexable(u))
 // Dates de modification du plan du site : format W3C et jamais dans le futur
 for (const [, loc, date] of fs.readFileSync(path.join(DIST, 'sitemap-0.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)) {
     if (!/^\d{4}-\d{2}-\d{2}(T[\d:.]+([+-]\d{2}:\d{2}|Z))?$/.test(date) || isNaN(new Date(date)) || new Date(date) > Date.now())

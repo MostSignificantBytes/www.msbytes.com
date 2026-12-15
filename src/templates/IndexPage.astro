@@ -9,9 +9,8 @@ import accounts from '../data/social.js'
 const { page } = Astro.props
 const d = page.data
 
-// Données structurées (schema.org) : fiche de la société pour les moteurs de recherche
+// Données structurées (schema.org) : fiche du site et fiche de la société pour les moteurs de recherche
 const organization = {
-    '@context': 'https://schema.org',
     '@type': 'Organization',
     '@id': SITE_URL + '/#organization',
     name: 'Most Significant Bytes',
@@ -29,10 +28,33 @@ const organization = {
     },
     identifier: { '@type': 'PropertyValue', propertyID: 'SIRET', value: '83465164800018' },
     vatID: 'FR60834651648',
+    description: d.seoDescription,
+    foundingDate: '2018-01-15',
+    founder: [
+        { '@type': 'Person', name: 'Cédric Babeix' },
+        { '@type': 'Person', name: 'Lucien Sanchez' },
+    ],
+    // Zone d'intervention : France et Europe (décision de MSB du 15/12/2026)
+    areaServed: [
+        { '@type': 'Country', name: 'France' },
+        { '@type': 'Place', name: 'Europe' },
+    ],
+    knowsAbout: ['Wi-Fi', 'LAN', 'Cybersecurity', 'IP telephony', 'Virtualization'],
     sameAs: accounts.map((account) => account.href),
 }
+// Fiche du site : Google s'en sert pour le nom affiché au-dessus des résultats (« MSB »)
+const website = {
+    '@type': 'WebSite',
+    '@id': SITE_URL + '/#website',
+    name: 'MSB',
+    alternateName: ['Most Significant Bytes', 'msbytes.com'],
+    url: SITE_URL + '/',
+    inLanguage: d.language,
+    publisher: { '@id': SITE_URL + '/#organization' },
+}
+const structuredData = { '@context': 'https://schema.org', '@graph': [website, organization] }
 ---
-<script type="application/ld+json" set:html={JSON.stringify(organization)} />
+<script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
 <FullWidthImage img={media(d.image)} title={d.title} subheading={d.heading} eager />
 <section class="section">
     <div class="container">

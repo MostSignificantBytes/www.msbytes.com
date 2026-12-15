@@ -1,6 +1,7 @@
 // Configuration Astro du site www.msbytes.com (site statique, français à la racine, anglais sous /en/).
 import { defineConfig } from 'astro/config'
 import sitemap from '@astrojs/sitemap'
+import { indexable } from './src/utils/indexation.mjs'
 import { unified } from '@astrojs/markdown-remark'
 import { remarkExcerpt, remarkMediaPaths } from './src/utils/remark.mjs'
 import { LANGUAGES, DEFAULT_LANGUAGE } from './src/utils/languages.mjs'
@@ -47,7 +48,8 @@ export default defineConfig({
     integrations: [
         sitemap({
             // Pages techniques exclues, comme avec @netlify/plugin-sitemap
-            filter: (page) => !/\/(admin|404)\//.test(page),
+            // et pages exclues des moteurs de recherche (src/utils/indexation.mjs)
+            filter: (page) => !/\/(admin|404)\//.test(page) && indexable(page),
         }),
     ],
     markdown: {
