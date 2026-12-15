@@ -91,11 +91,13 @@ const fileDate = (id) => {
 const dateOf = (url) => (sources[url] || []).map(fileDate).filter(Boolean).sort((a, b) => new Date(b) - new Date(a))[0] || null
 const SITEMAP = path.join(DIST, 'sitemap-0.xml')
 let dated = 0
+let total = 0
 const xml = fs.readFileSync(SITEMAP, 'utf8').replace(/<url><loc>([^<]+)<\/loc>/g, (match, loc) => {
+    total++
     const date = dateOf(new URL(loc).pathname)
     if (!date) return match
     dated++
     return `<url><loc>${loc}</loc><lastmod>${date}</lastmod>`
 })
 fs.writeFileSync(SITEMAP, xml)
-console.log(`Plan du site : date de modification pour ${dated} adresses sur ${Object.keys(sources).length}${fullHistory ? '' : ' (historique Git incomplet : dates enregistrées seulement)'}`)
+console.log(`Plan du site : date de modification pour ${dated} adresses sur ${total}${fullHistory ? '' : ' (historique Git incomplet : dates enregistrées seulement)'}`)

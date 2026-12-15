@@ -15,7 +15,7 @@ import '../styles/layout.css'
 
 // image / type : image de partage et type Open Graph propres à la page (articles du blog)
 // alternates : adresse de la page dans chaque langue (null si elle n'existe pas) ; à défaut, même adresse sans préfixe
-const { language = 'fr', path = '/', title, description, image, type, alternates } = Astro.props
+const { language = 'fr', path = '/', title, description, image, type, alternates, noindex = false } = Astro.props
 
 // Versions linguistiques : un code par langue (valable pour tous les pays), plus x-default (version
 // proposée aux autres langues : le français, langue par défaut du site)
@@ -25,6 +25,7 @@ const HREFLANG = { fr: ['fr', 'x-default'], en: ['en'] }
 // Netlify indique le contexte du build dans la variable CONTEXT (production, branch-deploy, deploy-preview) ;
 // sans CONTEXT (vérifications GitHub, poste), le site est construit comme en production.
 const NOINDEX = Boolean(process.env.CONTEXT) && process.env.CONTEXT !== 'production'
+// En production, quelques pages sont exclues une à une (prop noindex, voir src/utils/indexation.mjs) : leurs liens restent suivis.
 
 const pageTitle = title || SITE_TITLE
 const skipLabel = language === 'fr' ? 'Aller au contenu' : 'Skip to content'
@@ -43,7 +44,7 @@ const ogAlternates = Object.keys(OG_LOCALE).filter((lang) => lang !== language &
         <link rel="preload" href={fontLatin} as="font" type="font/woff2" crossorigin />
         <meta name="theme-color" content="#003399" />
         <meta name="description" content={pageDescription} />
-        {NOINDEX && <meta name="robots" content="noindex, nofollow" />}
+        {NOINDEX ? <meta name="robots" content="noindex, nofollow" /> : noindex && <meta name="robots" content="noindex" />}
         <meta property="og:type" content={type || 'business.business'} />
         <meta property="og:site_name" content={SITE_TITLE} />
         <meta property="og:locale" content={OG_LOCALE[language]} />
