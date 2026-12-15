@@ -4,6 +4,7 @@ language: en
 identifier: new-website
 slug: +blog+2022-04-29-new-website
 title: New website
+seoDescription: "MSB presents the third version of its website: faster, mobile and tablet friendly, in French and English, built on the Jamstack architecture."
 date: 2022-04-29T21:29:56.158Z
 description: Welcome to our new website!
 featuredpost: false

@@ -3,6 +3,8 @@ templateKey: about-page
 language: en
 slug: +legal
 title: Legal notice and privacy
+seoTitle: "Legal notice and privacy | MSB"
+seoDescription: "Publisher, host, personal data and cookies of www.msbytes.com, published by Most Significant Bytes SAS."
 ---
 ## Website publisher
 

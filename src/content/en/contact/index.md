@@ -3,6 +3,8 @@ templateKey: contact-page
 slug: +contact
 language: en
 title: Contact
+seoTitle: "Contact MSB – Most Significant Bytes"
+seoDescription: "A network, Wi-Fi or security project? Write to MSB using this form or at contact@msbytes.com: we will get back to you shortly."
 name: Your name
 email: Email
 message: Message
