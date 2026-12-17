@@ -7,6 +7,8 @@ const PAGES = [
     '/', '/en/', '/activities/', '/en/activities/', '/about/', '/story/', '/blog/', '/en/blog/',
     '/blog/2022-06-15-osi-model/', '/contact/', '/en/contact/', '/contact/thanks/', '/tags/', '/tags/wi-fi/',
     '/legal/', '/en/legal/', '/page-inexistante/',
+    '/catalogue/', '/catalogue/v740bu-2/', '/catalogue/l240ju1/', '/configurateur/?m=v740bu-2&p=r7&r=32&s=1t&w=w7&c=c5&o=kd',
+    '/configurateur/?m=r100au',
 ]
 const WIDTHS = { mobile: 375, ordinateur: 1280 }
 
