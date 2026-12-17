@@ -1,0 +1,173 @@
+{
+    "reference": "V740BU-2",
+    "nom": "MSB V740BU-2",
+    "constructeur": "Clevo",
+    "format": "portable",
+    "taille": 14,
+    "plateforme": "AMD",
+    "statut": "complet",
+    "source": { "fichier": "V740BU-2 DM_v3.1.pdf", "version": "3.1", "date": "2026-11" },
+    "document": { "version": "1.0", "classification": "Public" },
+    "notes": [
+        "Répartition des barrettes (2 × 8, 2 × 16, 2 × 32 Go) : hypothèse à confirmer.",
+        "Capacités de SSD proposées (256 Go à 2 To) : à confirmer.",
+        "Configuration de base : à confirmer."
+    ],
+    "choix": {
+        "processeur": {
+            "libelle": "Processeur",
+            "param": "p",
+            "base": "r5",
+            "valeurs": [
+                { "id": "r7", "code": "R7", "libelle": "AMD Ryzen 7 160", "details": { "frequence": "2,7 GHz, jusqu'à 4,75 GHz" } },
+                { "id": "r5", "code": "R5", "libelle": "AMD Ryzen 5 130", "details": { "frequence": "2,9 GHz, jusqu'à 4,55 GHz" } },
+                { "id": "r3", "code": "R3", "libelle": "AMD Ryzen 3 110", "details": { "frequence": "3,0 GHz, jusqu'à 4,30 GHz" } },
+                { "id": "r5h", "code": "R5H", "libelle": "AMD Ryzen 5 7535HS", "details": { "frequence": "3,3 GHz, jusqu'à 4,55 GHz" } }
+            ]
+        },
+        "memoire": {
+            "libelle": "Mémoire vive",
+            "param": "r",
+            "base": "16",
+            "valeurs": [
+                { "id": "16", "code": "16", "libelle": "16 Go DDR5", "details": { "barrettes": "2 × 8 Go" } },
+                { "id": "32", "code": "32", "libelle": "32 Go DDR5", "details": { "barrettes": "2 × 16 Go" } },
+                { "id": "64", "code": "64", "libelle": "64 Go DDR5", "details": { "barrettes": "2 × 32 Go" } }
+            ]
+        },
+        "stockage": {
+            "libelle": "Stockage",
+            "param": "s",
+            "base": "512",
+            "valeurs": [
+                { "id": "256", "code": "256", "libelle": "SSD NVMe 256 Go" },
+                { "id": "512", "code": "512", "libelle": "SSD NVMe 512 Go" },
+                { "id": "1t", "code": "1T", "libelle": "SSD NVMe 1 To" },
+                { "id": "2t", "code": "2T", "libelle": "SSD NVMe 2 To" }
+            ]
+        },
+        "wifi": {
+            "libelle": "Wi-Fi et Bluetooth",
+            "param": "w",
+            "base": "w6e",
+            "valeurs": [
+                { "id": "w7", "code": "W7", "libelle": "Wi-Fi 7 2x2 et Bluetooth" },
+                { "id": "w6e", "code": "W6E", "libelle": "Wi-Fi 6E 2x2 et Bluetooth" }
+            ]
+        },
+        "webcam": {
+            "libelle": "Webcam",
+            "param": "c",
+            "base": "c2",
+            "valeurs": [
+                { "id": "c2", "code": "C2", "libelle": "Webcam 2 Mpx Full HD", "details": { "hello": "Non" } },
+                { "id": "c5", "code": "C5", "libelle": "Webcam 5 Mpx Windows Hello avec détection de présence", "details": { "hello": "Reconnaissance faciale Windows Hello" } }
+            ]
+        }
+    },
+    "options": [
+        { "id": "k", "code": "K", "libelle": "Clavier rétroéclairé", "valeur": "Clavier isolé multilingue format A4, rétroéclairé blanc" },
+        { "id": "s", "code": "S", "libelle": "Pavé tactile sécurisé", "valeur": "Pavé tactile sécurisé Microsoft Precision, gestes multipoints" },
+        { "id": "d", "code": "D", "libelle": "USB-C avec DisplayPort 1.4 et Power Delivery", "valeur": "1 × USB-C 3.2 Gen 2 avec DisplayPort 1.4 et Power Delivery (alimentation)" },
+        { "id": "a", "code": "A", "libelle": "Chargeur USB-C 65 W", "valeur": "Chargeur USB-C 65 W (20 V, 3,25 A), 100 à 240 V" },
+        { "id": "f", "code": "F", "libelle": "Lecteur d'empreintes", "valeur": "Lecteur d'empreintes digitales" }
+    ],
+    "sections": [
+        {
+            "titre": "Identification du matériel",
+            "lignes": [
+                { "libelle": "Désignation", "valeur": "MSB V740BU-2" },
+                { "libelle": "Type", "valeur": "Ordinateur portable 14 pouces" },
+                { "libelle": "Constructeur", "valeur": "Clevo" },
+                { "libelle": "Référence du constructeur", "valeur": "V740BU-2" },
+                { "libelle": "Plateforme", "valeur": "AMD" }
+            ]
+        },
+        {
+            "titre": "Processeur et carte graphique",
+            "lignes": [
+                { "libelle": "Processeur", "choix": "processeur" },
+                { "libelle": "Fréquence", "depend": "processeur", "champ": "frequence" },
+                { "libelle": "Carte graphique", "valeur": "AMD Radeon Graphics (intégrée)" },
+                { "libelle": "Fonctions graphiques", "valeur": "DirectX 12, FidelityFX Super Resolution (FSR), HDR selon l'écran" }
+            ]
+        },
+        {
+            "titre": "Mémoire et stockage",
+            "lignes": [
+                { "libelle": "Mémoire vive", "choix": "memoire" },
+                { "libelle": "Barrettes", "depend": "memoire", "champ": "barrettes" },
+                { "libelle": "Emplacements mémoire", "valeur": "2 emplacements SO-DIMM DDR5, double canal, 64 Go au plus" },
+                { "libelle": "Stockage", "choix": "stockage" },
+                { "libelle": "Format du SSD", "valeur": "M.2 2280, PCIe Gen4 x4" }
+            ]
+        },
+        {
+            "titre": "Écran, webcam et audio",
+            "lignes": [
+                { "libelle": "Écran", "valeur": "14 pouces (35,56 cm) FHD+, 1 920 × 1 200, format 16:10" },
+                { "libelle": "Webcam", "choix": "webcam" },
+                { "libelle": "Obturateur", "valeur": "Obturateur physique de la webcam" },
+                { "libelle": "Audio", "valeur": "Audio haute définition, Sound Blaster Studio" },
+                { "libelle": "Haut-parleurs et microphones", "valeur": "2 haut-parleurs, microphones intégrés en réseau" }
+            ]
+        },
+        {
+            "titre": "Connectivité réseau",
+            "lignes": [
+                { "libelle": "Réseau filaire", "valeur": "Ethernet Gigabit (10/100/1000 Mbit/s)" },
+                { "libelle": "Wi-Fi et Bluetooth", "choix": "wifi" },
+                { "libelle": "Format de la carte sans fil", "valeur": "M.2 2230" }
+            ]
+        },
+        {
+            "titre": "Connectique",
+            "lignes": [
+                { "libelle": "USB-C", "valeur": "1 × USB-C 3.2 Gen 2", "option": "d" },
+                { "libelle": "USB-A", "valeur": "2 × USB-A 3.2 Gen 1, dont 1 alimenté ordinateur éteint" },
+                { "libelle": "Vidéo", "valeur": "1 × HDMI avec HDCP" },
+                { "libelle": "Réseau", "valeur": "1 × RJ45" },
+                { "libelle": "Audio", "valeur": "1 × prise audio combinée casque et microphone" },
+                { "libelle": "Lecteur de cartes", "valeur": "microSD" }
+            ]
+        },
+        {
+            "titre": "Clavier et ergonomie",
+            "lignes": [
+                { "libelle": "Clavier", "valeur": "Clavier isolé multilingue format A4", "option": "k" },
+                { "libelle": "Pavé tactile", "valeur": "Pavé tactile Microsoft Precision, gestes multipoints", "option": "s" },
+                { "libelle": "Charnière", "valeur": "Ouverture à 180°" },
+                { "libelle": "Refroidissement", "valeur": "Double ventilateur" }
+            ]
+        },
+        {
+            "titre": "Batterie et alimentation",
+            "lignes": [
+                { "libelle": "Batterie", "valeur": "Lithium-ion polymère 60 Wh" },
+                { "libelle": "Autonomie", "valeur": "Environ 12 h 50, selon l'usage et la configuration" },
+                { "libelle": "Chargeur", "valeur": "Adaptateur secteur 65 W (19 V, 3,42 A), 100 à 240 V", "option": "a" },
+                { "libelle": "Gestion de la charge", "valeur": "Seuils de charge réglables (FlexiCharger)" }
+            ]
+        },
+        {
+            "titre": "Sécurité",
+            "lignes": [
+                { "libelle": "Puce de sécurité", "valeur": "TPM 2.0" },
+                { "libelle": "Reconnaissance faciale", "depend": "webcam", "champ": "hello" },
+                { "libelle": "Lecteur d'empreintes", "valeur": "Non", "option": "f" },
+                { "libelle": "Antivol", "valeur": "Encoche de sécurité Kensington" }
+            ]
+        },
+        {
+            "titre": "Dimensions et conformité",
+            "lignes": [
+                { "libelle": "Dimensions (L × P × H)", "valeur": "31,56 × 22,6 × 1,69 cm" },
+                { "libelle": "Poids", "valeur": "1,30 kg avec la batterie 60 Wh (± 5 %)" },
+                { "libelle": "Châssis", "valeur": "Capot et fond en métal" },
+                { "libelle": "Robustesse", "valeur": "MIL-STD-810H" },
+                { "libelle": "Système d'exploitation", "valeur": "Windows 11 64 bits" },
+                { "libelle": "Certifications", "valeur": "Windows 11, HDMI, Energy Star 9.0" }
+            ]
+        }
+    ]
+}

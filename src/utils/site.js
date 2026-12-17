@@ -30,6 +30,9 @@ export const getPosts = async (language) =>
         .filter((page) => page.data.templateKey === 'blog-post' && page.data.language === language)
         .sort((a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0))
 
+// Modèles du catalogue (src/data/catalogue/*.json) : { id, ...données }.
+export const getModeles = async () => (await getCollection('catalogue')).map((entry) => ({ id: entry.id, ...entry.data }))
+
 export const tagPath = (language, tag) => prefix(language) + '/tags/' + kebabCase(tag) + '/'
 
 // Dates affichées comme sous Gatsby : « June 15, 2022 » et « 15 juin 2022 » (UTC).
