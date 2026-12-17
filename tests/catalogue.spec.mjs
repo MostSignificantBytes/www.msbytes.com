@@ -44,6 +44,13 @@ test.describe('Catalogue', () => {
         await expect(page).toHaveURL(/\/configurateur\/\?m=v740bu-2&p=r5&r=16&s=512&w=w6e&c=c2$/)
     })
 
+    test('modèle à venir : exclu des moteurs de recherche, modèle complet indexé', async ({ page }) => {
+        await page.goto('/catalogue/l240ju1/')
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
+        await page.goto('/catalogue/v740bu-2/')
+        await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
+    })
+
     test('modèle à venir : message, sans bouton PDF', async ({ page }) => {
         await page.goto('/catalogue/l240ju1/')
         await expect(page.locator('.a-venir')).toContainText('en préparation')
