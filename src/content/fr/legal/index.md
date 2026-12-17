@@ -3,6 +3,8 @@ templateKey: about-page
 language: fr
 slug: +legal
 title: Mentions légales et confidentialité
+seoTitle: "Mentions légales et confidentialité | MSB"
+seoDescription: "Éditeur, hébergeur, données personnelles et cookies du site www.msbytes.com, édité par Most Significant Bytes SAS."
 ---
 ## Éditeur du site
 

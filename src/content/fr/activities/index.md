@@ -3,6 +3,8 @@ templateKey: product-page
 language: fr
 slug: +activities
 title: Nos activités
+seoTitle: "Nos activités : Wi-Fi, sécurité, téléphonie, LAN | MSB"
+seoDescription: "Audit, conception, installation et accompagnement : MSB conçoit sur mesure vos infrastructures Wi-Fi, sécurité, téléphonie IP, virtualisation et LAN."
 image: /img/20220525_pixabay_fiber_1.jpg
 intro:
   heading: Solutions sur mesure

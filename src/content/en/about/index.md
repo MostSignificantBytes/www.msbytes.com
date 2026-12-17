@@ -3,6 +3,8 @@ templateKey: about-page
 language: en
 slug: +about
 title: About us
+seoTitle: "About MSB – Most Significant Bytes"
+seoDescription: "MSB was founded in 2018 by Cédric Babeix and Lucien Sanchez. Meet our team of eight and our fields: Wi-Fi, cybersecurity, IP telephony and LAN."
 ---
 ## The company
 
