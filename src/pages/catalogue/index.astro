@@ -1,0 +1,51 @@
+---
+// Catalogue : page d'accueil (liste des modèles à gauche, présentation à droite).
+import Layout from '../../layouts/Layout.astro'
+import Cadre from '../../components/catalogue/Cadre.astro'
+import SelecteurModele from '../../components/catalogue/SelecteurModele.astro'
+import { getModeles, SITE_TITLE } from '../../utils/site.js'
+
+const modeles = await getModeles()
+const complets = modeles.filter((m) => m.statut === 'complet')
+const path = '/catalogue/'
+---
+<Layout language="fr" path={path} alternates={{ fr: path, en: null }} title={`Catalogue | ${SITE_TITLE}`} description="Catalogue du matériel MSB : ordinateurs portables et Mini PC, fiches techniques et configurations.">
+    <Cadre titre="Catalogue">
+        <SelecteurModele slot="modeles" titre="Modèles" modeles={modeles} lien={(id) => `/catalogue/${id}/`} />
+        <div class="presentation">
+            <h2 class="presentation-titre">Le matériel MSB</h2>
+            <p>
+                Ordinateurs portables de 14 à 17 pouces et Mini PC, sur plateforme Intel ou AMD. Choisissez un modèle
+                dans la liste pour consulter sa fiche technique, puis composez votre configuration dans le
+                <a href="/configurateur/">configurateur</a>.
+            </p>
+            <p>Tous nos modèles ont une puce TPM 2.0, la plus grande batterie proposée par le constructeur, 16 Go de mémoire vive au minimum, le Wi-Fi 6E ou 7 et une webcam Full HD.</p>
+            <ul class="presentation-liste">
+                {complets.map((m) => <li><a href={`/catalogue/${m.id}/`}>Fiche technique du {m.nom}</a></li>)}
+            </ul>
+        </div>
+    </Cadre>
+</Layout>
+<style>
+    .presentation p {
+        margin-bottom: 1rem;
+        max-width: 45rem;
+    }
+
+    /* Liens dans le texte : soulignés, comme dans les textes rédigés */
+    .presentation p a {
+        text-decoration: underline;
+    }
+
+    .presentation-titre {
+        color: var(--msb-blue);
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1.125;
+        margin-bottom: 1rem;
+    }
+
+    .presentation-liste a {
+        font-weight: 700;
+    }
+</style>

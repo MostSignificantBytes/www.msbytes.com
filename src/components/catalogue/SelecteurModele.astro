@@ -1,0 +1,192 @@
+---
+// Sélection du modèle (colonne de gauche du Catalogue et du Configurateur) : filtres « Taille d'écran » et
+// « Plateforme » (boutons à bascule, « Toutes » par défaut), recherche par référence, compteur, liste des modèles.
+// Sans JavaScript, la liste est complète et les filtres sont masqués.
+// lien(id) : adresse d'un modèle ; actif : identifiant du modèle affiché (Catalogue ; le Configurateur le
+// signale lui-même d'après l'adresse) ; titre : intertitre de la colonne.
+import { libelleTaille, cleTaille, trierModeles, valeursFiltres, typo } from '../../utils/catalogue.js'
+
+const { modeles, lien, actif, titre } = Astro.props
+const liste = trierModeles(modeles)
+const { tailles, plateformes } = valeursFiltres(modeles)
+---
+<div class="selecteur" data-selecteur>
+    <h2 class="selecteur-titre">{titre}</h2>
+    <div class="filtres" data-filtres hidden>
+        <div class="filtre" role="group" aria-labelledby="filtre-taille">
+            <p class="filtre-titre" id="filtre-taille">Taille d'écran</p>
+            <button type="button" class="bascule" aria-pressed="true" data-filtre="taille" data-valeur="">Toutes</button>
+            {tailles.map((t) => <button type="button" class="bascule" aria-pressed="false" data-filtre="taille" data-valeur={t.valeur}>{typo(t.libelle)}</button>)}
+        </div>
+        <div class="filtre" role="group" aria-labelledby="filtre-plateforme">
+            <p class="filtre-titre" id="filtre-plateforme">Plateforme</p>
+            <button type="button" class="bascule" aria-pressed="true" data-filtre="plateforme" data-valeur="">Toutes</button>
+            {plateformes.map((p) => <button type="button" class="bascule" aria-pressed="false" data-filtre="plateforme" data-valeur={p}>{p}</button>)}
+        </div>
+        <div class="filtre">
+            <label class="filtre-titre" for="recherche-reference">Référence</label>
+            <input class="recherche" type="search" id="recherche-reference" autocomplete="off" spellcheck="false" data-recherche />
+        </div>
+    </div>
+    <p class="compteur" role="status" data-compteur>{liste.length} modèles</p>
+    <ul class="modeles">
+        {liste.map((m) => (
+            <li data-taille={cleTaille(m)} data-plateforme={m.plateforme} data-reference={m.reference.toLowerCase()} data-id={m.id}>
+                <a class={`modele${m.id === actif ? ' is-actif' : ''}`} href={lien(m.id)} aria-current={m.id === actif ? 'page' : undefined}>
+                    <span class="modele-nom">{m.nom}</span>
+                    <span class="modele-infos">{typo(libelleTaille(m))} - {m.plateforme}{m.statut === 'a-venir' && ' - fiche à venir'}</span>
+                </a>
+            </li>
+        ))}
+    </ul>
+</div>
+<script>
+    // Filtres : un bouton actif par groupe ; la recherche porte sur la référence. État gardé pendant la visite
+    // (sessionStorage), pour passer d'un modèle à l'autre sans refaire la sélection.
+    const CLE = 'msb-catalogue-filtres'
+    for (const bloc of document.querySelectorAll('[data-selecteur]')) {
+        const filtres = bloc.querySelector('[data-filtres]')
+        const recherche = bloc.querySelector('[data-recherche]')
+        const compteur = bloc.querySelector('[data-compteur]')
+        const items = [...bloc.querySelectorAll('li[data-id]')]
+        const etat = { taille: '', plateforme: '', reference: '' }
+        try { Object.assign(etat, JSON.parse(sessionStorage.getItem(CLE)) || {}) } catch { /* état absent ou illisible */ }
+
+        const appliquer = () => {
+            for (const bouton of filtres.querySelectorAll('[data-filtre]')) {
+                bouton.setAttribute('aria-pressed', String(etat[bouton.dataset.filtre] === bouton.dataset.valeur))
+            }
+            const texte = etat.reference.trim().toLowerCase()
+            let visibles = 0
+            for (const li of items) {
+                const ok = (!etat.taille || li.dataset.taille === etat.taille)
+                    && (!etat.plateforme || li.dataset.plateforme === etat.plateforme)
+                    && (!texte || li.dataset.reference.includes(texte))
+                li.hidden = !ok
+                if (ok) visibles++
+            }
+            compteur.textContent = visibles === 0 ? 'Aucun modèle' : visibles === 1 ? '1 modèle' : `${visibles} modèles`
+            try { sessionStorage.setItem(CLE, JSON.stringify(etat)) } catch { /* stockage indisponible */ }
+        }
+
+        filtres.addEventListener('click', (e) => {
+            const bouton = e.target.closest('[data-filtre]')
+            if (!bouton) return
+            etat[bouton.dataset.filtre] = bouton.dataset.valeur
+            appliquer()
+        })
+        recherche.value = etat.reference
+        recherche.addEventListener('input', () => {
+            etat.reference = recherche.value
+            appliquer()
+        })
+        filtres.hidden = false
+        appliquer()
+    }
+</script>
+<style>
+    .selecteur-titre {
+        color: var(--text-strong);
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+    }
+
+    .filtre {
+        margin-bottom: 0.75rem;
+    }
+
+    .filtre-titre {
+        color: var(--text-strong);
+        display: block;
+        font-size: 0.9375rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+
+    /* Boutons à bascule : contour gris, bleu plein quand ils sont actifs (aria-pressed) */
+    .bascule {
+        background-color: #fff;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        color: var(--text-strong);
+        cursor: pointer;
+        font-size: 0.9375rem;
+        line-height: 1.25;
+        margin: 0 0.25rem 0.25rem 0;
+        min-height: 2.25rem;
+        padding: 0.25rem 0.625rem;
+    }
+
+    .bascule:hover {
+        border-color: var(--border-hover);
+    }
+
+    .bascule[aria-pressed='true'] {
+        background-color: var(--msb-blue);
+        border-color: var(--msb-blue);
+        color: #fff;
+        font-weight: 700;
+    }
+
+    .recherche {
+        appearance: none;
+        background-color: #fff;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        color: var(--text-strong);
+        display: block;
+        font-size: 1rem;
+        height: 2.5em;
+        padding: calc(0.5em - 1px) calc(0.75em - 1px);
+        width: 100%;
+    }
+
+    .recherche:hover {
+        border-color: var(--border-hover);
+    }
+
+    .compteur {
+        color: var(--text);
+        font-size: 0.9375rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .modeles {
+        border-top: 1px solid var(--border);
+    }
+
+    .modeles li[hidden] {
+        display: none;
+    }
+
+    .modele {
+        border-bottom: 1px solid var(--border);
+        border-left: 4px solid transparent;
+        color: var(--text-strong);
+        display: block;
+        padding: 0.5rem 0.75rem;
+    }
+
+    .modele:hover {
+        background-color: var(--background-light);
+        color: var(--msb-blue);
+    }
+
+    /* Modèle sélectionné : fond jaune à 20 % et filet gauche jaune */
+    .modele.is-actif {
+        background-color: rgb(255 204 0 / 20%);
+        border-left-color: var(--msb-yellow);
+    }
+
+    .modele-nom {
+        display: block;
+        font-weight: 700;
+    }
+
+    .modele-infos {
+        display: block;
+        font-size: 0.875rem;
+        color: var(--text);
+    }
+</style>

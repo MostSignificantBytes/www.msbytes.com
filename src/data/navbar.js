@@ -23,6 +23,9 @@ export default [
             { href: '/about/', title: 'À propos de nous' },
             { href: '/story/', title: 'Notre histoire' },
             { href: '/blog/', title: 'Dernières nouvelles' },
+            // Provisoire : pages en français uniquement, placées avant « Contact »
+            { href: '/catalogue/', title: 'Catalogue' },
+            { href: '/configurateur/', title: 'Configurateur' },
             { href: '/contact/', title: 'Contact' },
         ],
         legal: { href: '/legal/', title: 'Mentions légales et confidentialité' },

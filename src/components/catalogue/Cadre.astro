@@ -1,0 +1,41 @@
+---
+// Mise en page commune du Catalogue et du Configurateur : bandeau (titre de la page), puis deux colonnes,
+// sélection du modèle à gauche (emplacement « modeles »), contenu du modèle à droite. Colonnes empilées sous 769 px.
+import FullWidthImage from '../FullWidthImage.astro'
+import { media } from '../../utils/site.js'
+
+const { titre } = Astro.props
+---
+<FullWidthImage img={media('/img/data-center.jpg')} title={titre} height={300} imgPosition="center" eager />
+<section class="section">
+    <div class="container">
+        <div class="cols catalogue-cols">
+            <div class="col catalogue-gauche">
+                <slot name="modeles" />
+            </div>
+            <div class="col catalogue-droite">
+                <slot />
+            </div>
+        </div>
+    </div>
+</section>
+<style>
+    /* Colonne de gauche : 1/3 sur tablette, 1/4 sur grand écran ; la droite prend le reste */
+    @media (min-width: 769px) {
+        .catalogue-gauche {
+            flex: none;
+            width: 33.3333%;
+        }
+    }
+
+    @media (min-width: 1216px) {
+        .catalogue-gauche {
+            width: 25%;
+        }
+    }
+
+    /* Le contenu de droite peut rétrécir sous la largeur de ses tableaux (pas de débordement) */
+    .catalogue-droite {
+        min-width: 0;
+    }
+</style>

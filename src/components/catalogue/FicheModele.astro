@@ -1,0 +1,142 @@
+---
+// Contenu d'un modèle dans le Catalogue (colonne de droite) : photo (emplacement réservé), nom, boutons
+// « Configurer ce modèle » et « Télécharger la fiche générale (PDF) », puis la fiche technique générale.
+// Modèle « a-venir » : identité et message « fiche à venir ».
+import FicheTableaux from './FicheTableaux.astro'
+import { ficheGenerale, libelleTaille, typo } from '../../utils/catalogue.js'
+
+const { modele } = Astro.props
+const complet = modele.statut === 'complet'
+// Données du modèle pour la génération du PDF (bloc JSON non exécuté)
+const donnees = complet ? JSON.stringify(modele).replace(/</g, '\\u003c') : null
+---
+<article class="fiche-modele">
+    <p class="surtitre">{complet ? 'Fiche technique générale' : 'Fiche technique à venir'}</p>
+    <div class="entete-modele">
+        <div class="photo" role="img" aria-label={`Photo du ${modele.nom} (à venir)`}>
+            <span aria-hidden="true">Photo à venir</span>
+        </div>
+        <div class="entete-texte">
+            <h2 class="nom-modele">{modele.nom}</h2>
+            <p class="infos-modele">{modele.constructeur} {modele.reference} - {typo(libelleTaille(modele))} - {modele.plateforme}</p>
+            {complet && (
+                <>
+                    <div class="actions">
+                        <a class="button button-primary action" href={`/configurateur/?m=${modele.id}`}>Configurer ce modèle</a>
+                        <button type="button" class="button action" data-pdf-generale>Télécharger la fiche générale (PDF)</button>
+                    </div>
+                    <p class="etat-pdf" role="status" data-etat-pdf></p>
+                </>
+            )}
+        </div>
+    </div>
+    {complet
+        ? <FicheTableaux sections={ficheGenerale(modele)} />
+        : <p class="a-venir">La fiche technique de ce modèle est en préparation. Pour en savoir plus, <a href="/contact/">contactez-nous</a>.</p>}
+    {complet && <script type="application/json" id="donnees-modele" is:inline set:html={donnees} />}
+</article>
+<script>
+    // Fiche générale en PDF : le module de génération et pdfmake ne sont chargés qu'au clic
+    const bouton = document.querySelector('[data-pdf-generale]')
+    if (bouton) {
+        const etat = document.querySelector('[data-etat-pdf]')
+        bouton.addEventListener('click', async () => {
+            bouton.disabled = true
+            etat.textContent = 'Préparation du PDF…'
+            try {
+                const modele = JSON.parse(document.getElementById('donnees-modele').textContent)
+                const { genererFiche } = await import('../../scripts/fiche-pdf.js')
+                const { nom } = await genererFiche({ modele, action: 'telecharger' })
+                etat.textContent = `Fiche téléchargée : ${nom}`
+            } catch (erreur) {
+                console.error(erreur)
+                etat.textContent = 'La fiche n\'a pas pu être générée. Réessayez ou contactez-nous.'
+            } finally {
+                bouton.disabled = false
+            }
+        })
+    }
+</script>
+<style>
+    .surtitre {
+        color: var(--text);
+        font-size: 0.875rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.75rem;
+        text-transform: uppercase;
+    }
+
+    .entete-modele {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    /* Emplacement réservé de la photo du matériel */
+    .photo {
+        align-items: center;
+        aspect-ratio: 4 / 3;
+        background-color: var(--background-light);
+        border: 1px dashed var(--border-hover);
+        border-radius: var(--radius);
+        color: var(--text);
+        display: flex;
+        flex: 0 0 14rem;
+        justify-content: center;
+        max-width: 100%;
+    }
+
+    .entete-texte {
+        flex: 1 1 16rem;
+        min-width: 0;
+    }
+
+    .nom-modele {
+        color: var(--msb-blue);
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1.125;
+        margin-bottom: 0.25rem;
+    }
+
+    .infos-modele {
+        margin-bottom: 1rem;
+    }
+
+    .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    /* Libellés longs : retour à la ligne permis (375 px) */
+    .action {
+        height: auto;
+        min-height: 2.5em;
+        white-space: normal;
+    }
+
+    .etat-pdf {
+        font-size: 0.9375rem;
+        margin-top: 0.5rem;
+        min-height: 1.5em;
+    }
+
+    .a-venir a {
+        text-decoration: underline;
+    }
+
+    .a-venir {
+        background-color: var(--background-light);
+        border-left: 4px solid var(--msb-yellow);
+        padding: 1rem 1.25rem;
+    }
+
+    @media (max-width: 768px) {
+        .photo {
+            flex-basis: 100%;
+        }
+    }
+</style>

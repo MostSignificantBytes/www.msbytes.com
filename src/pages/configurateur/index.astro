@@ -1,0 +1,361 @@
+---
+// Configurateur : 1. Modèle (colonne de gauche), 2. Configuration (listes et options), 3. Fiche technique
+// (résumé mis à jour à chaque choix, PDF, lien de la configuration). Page en français uniquement.
+// La configuration est portée par l'adresse : /configurateur/?m=v740bu-2&p=r7&r=32&s=1t&w=w7&c=c5&o=kd
+// (paramètres définis dans les données de chaque modèle), partageable et rechargée telle quelle.
+// Aucune configuration n'est pré-générée. Sans JavaScript, la page renvoie vers le catalogue.
+import Layout from '../../layouts/Layout.astro'
+import Cadre from '../../components/catalogue/Cadre.astro'
+import SelecteurModele from '../../components/catalogue/SelecteurModele.astro'
+import { getModeles, SITE_TITLE } from '../../utils/site.js'
+import { typo } from '../../utils/catalogue.js'
+
+const modeles = await getModeles()
+const complets = modeles.filter((m) => m.statut === 'complet')
+const path = '/configurateur/'
+// Données des modèles complets pour le script (bloc JSON non exécuté)
+const donnees = JSON.stringify(Object.fromEntries(complets.map((m) => [m.id, m]))).replace(/</g, '\\u003c')
+const aVenir = Object.fromEntries(modeles.filter((m) => m.statut !== 'complet').map((m) => [m.id, m.nom]))
+---
+<Layout language="fr" path={path} alternates={{ fr: path, en: null }} title={`Configurateur | ${SITE_TITLE}`} description="Configurateur MSB : choisissez un modèle, composez sa configuration et téléchargez sa fiche technique.">
+    <Cadre titre="Configurateur">
+        <SelecteurModele slot="modeles" titre="1. Modèle" modeles={modeles} lien={(id) => `/configurateur/?m=${id}`} />
+        <noscript>
+            <p class="sans-js">Le configurateur a besoin de JavaScript. Consultez les fiches techniques dans le <a href="/catalogue/">catalogue</a>.</p>
+        </noscript>
+        <div class="configurateur" data-configurateur hidden>
+            <section class="etape" aria-labelledby="etape-configuration">
+                <h2 class="etape-titre" id="etape-configuration">2. Configuration</h2>
+                <p class="modele-choisi" data-modele-nom></p>
+                <p class="a-venir" data-a-venir hidden>
+                    La fiche technique de ce modèle est en préparation : il n'est pas encore configurable.
+                    Choisissez un autre modèle ou <a href="/contact/">contactez-nous</a>.
+                </p>
+                {complets.map((m) => (
+                    <form class="formulaire" data-formulaire={m.id} hidden>
+                        <div class="champs">
+                            {Object.entries(m.choix).map(([cle, liste]) => (
+                                <div class="champ">
+                                    <label class="champ-libelle" for={`${m.id}-${cle}`}>{liste.libelle}</label>
+                                    <select class="liste" id={`${m.id}-${cle}`} name={liste.param} data-choix={cle}>
+                                        {liste.valeurs.map((v) => <option value={v.id}>{typo(v.libelle)}</option>)}
+                                    </select>
+                                </div>
+                            ))}
+                        </div>
+                        <fieldset class="options">
+                            <legend class="champ-libelle">Options</legend>
+                            {m.options.map((o) => (
+                                <div class="option">
+                                    <input type="checkbox" id={`${m.id}-option-${o.id}`} value={o.id} data-option />
+                                    <label for={`${m.id}-option-${o.id}`}>{typo(o.libelle)}</label>
+                                </div>
+                            ))}
+                        </fieldset>
+                        <button type="button" class="button bouton" data-base>Revenir à la configuration de base</button>
+                    </form>
+                ))}
+            </section>
+            <section class="etape" aria-labelledby="etape-fiche" data-etape-fiche>
+                <h2 class="etape-titre" id="etape-fiche">3. Fiche technique</h2>
+                <div class="carte">
+                    <h3 class="carte-titre" data-carte-nom></h3>
+                    <p class="carte-code">Code de configuration : <strong data-carte-code></strong></p>
+                    <dl class="resume" aria-live="polite" data-resume></dl>
+                    <div class="actions">
+                        <button type="button" class="button button-primary bouton" data-pdf="telecharger">Télécharger la fiche (PDF)</button>
+                        <button type="button" class="button bouton" data-pdf="ouvrir">Ouvrir dans le navigateur</button>
+                        <button type="button" class="button bouton" data-copier>Copier le lien de cette configuration</button>
+                    </div>
+                    <p class="etat" role="status" data-etat></p>
+                </div>
+            </section>
+        </div>
+    </Cadre>
+    <script type="application/json" id="donnees-configurateur" is:inline set:html={donnees} />
+    <script type="application/json" id="modeles-a-venir" is:inline set:html={JSON.stringify(aVenir)} />
+</Layout>
+<script>
+    import { lireConfiguration, ecrireConfiguration, configurationBase, codeConfiguration, typo } from '../../utils/catalogue.js'
+
+    const modeles = JSON.parse(document.getElementById('donnees-configurateur').textContent)
+    const aVenir = JSON.parse(document.getElementById('modeles-a-venir').textContent)
+    const racine = document.querySelector('[data-configurateur]')
+    const etat = racine.querySelector('[data-etat]')
+    const resume = racine.querySelector('[data-resume]')
+    const ficheEtape = racine.querySelector('[data-etape-fiche]')
+
+    // Modèle demandé par l'adresse ; à défaut, le premier modèle complet
+    const params = new URLSearchParams(window.location.search)
+    const id = params.get('m') in modeles || params.get('m') in aVenir ? params.get('m') : Object.keys(modeles)[0]
+    const modele = modeles[id]
+
+    // Modèle sélectionné dans la liste de gauche
+    for (const lien of document.querySelectorAll('[data-selecteur] li[data-id] a')) {
+        const actif = lien.parentElement.dataset.id === id
+        lien.classList.toggle('is-actif', actif)
+        if (actif) lien.setAttribute('aria-current', 'true')
+    }
+    racine.querySelector('[data-modele-nom]').textContent = `Modèle : ${modele ? modele.nom : aVenir[id]}`
+    racine.hidden = false
+
+    if (!modele) {
+        racine.querySelector('[data-a-venir]').hidden = false
+        ficheEtape.hidden = true
+    } else {
+        const formulaire = racine.querySelector(`[data-formulaire="${id}"]`)
+        formulaire.hidden = false
+        const listes = [...formulaire.querySelectorAll('[data-choix]')]
+        const cases = [...formulaire.querySelectorAll('[data-option]')]
+        let config = lireConfiguration(modele, params)
+
+        // Résumé : une ligne par choix et une ligne Options ; seules les valeurs modifiées sont remplacées
+        // (la zone aria-live n'annonce que ce qui change)
+        const lignesResume = [
+            ...Object.entries(modele.choix).map(([cle, liste]) => ({
+                libelle: liste.libelle,
+                valeur: (c) => liste.valeurs.find((v) => v.id === c.choix[cle]).libelle,
+            })),
+            {
+                libelle: 'Options',
+                valeur: (c) => modele.options.filter((o) => c.options.includes(o.id)).map((o) => o.libelle).join(', ') || 'Aucune',
+            },
+        ]
+        const valeursResume = lignesResume.map((ligne) => {
+            const dt = document.createElement('dt')
+            dt.textContent = ligne.libelle
+            const dd = document.createElement('dd')
+            resume.append(dt, dd)
+            return dd
+        })
+        racine.querySelector('[data-carte-nom]').textContent = modele.nom
+
+        const afficher = () => {
+            for (const liste of listes) liste.value = config.choix[liste.dataset.choix]
+            for (const caseOption of cases) caseOption.checked = config.options.includes(caseOption.value)
+            lignesResume.forEach((ligne, i) => {
+                const texte = typo(ligne.valeur(config))
+                if (valeursResume[i].textContent !== texte) valeursResume[i].textContent = texte
+            })
+            racine.querySelector('[data-carte-code]').textContent = codeConfiguration(modele, config)
+            history.replaceState(null, '', `?${ecrireConfiguration(id, modele, config)}`)
+        }
+
+        formulaire.addEventListener('change', () => {
+            config = {
+                choix: Object.fromEntries(listes.map((liste) => [liste.dataset.choix, liste.value])),
+                options: cases.filter((c) => c.checked).map((c) => c.value),
+            }
+            etat.textContent = ''
+            afficher()
+        })
+        formulaire.querySelector('[data-base]').addEventListener('click', () => {
+            config = configurationBase(modele)
+            afficher()
+            etat.textContent = 'Configuration de base rétablie.'
+        })
+
+        // PDF : module de génération et pdfmake chargés au premier clic
+        for (const bouton of racine.querySelectorAll('[data-pdf]')) {
+            bouton.addEventListener('click', async () => {
+                const action = bouton.dataset.pdf
+                // Fenêtre ouverte pendant le clic (sinon bloquée par le navigateur), remplie une fois le PDF prêt
+                const fenetre = action === 'ouvrir' ? window.open('', '_blank') : null
+                bouton.disabled = true
+                etat.textContent = 'Préparation du PDF…'
+                try {
+                    const { genererFiche } = await import('../../scripts/fiche-pdf.js')
+                    const { nom } = await genererFiche({ modele, config, action: fenetre ? 'ouvrir' : 'telecharger', fenetre })
+                    etat.textContent = fenetre ? 'Fiche ouverte dans un nouvel onglet.' : `Fiche téléchargée : ${nom}`
+                } catch (erreur) {
+                    console.error(erreur)
+                    fenetre?.close()
+                    etat.textContent = 'La fiche n\'a pas pu être générée. Réessayez ou contactez-nous.'
+                } finally {
+                    bouton.disabled = false
+                }
+            })
+        }
+
+        racine.querySelector('[data-copier]').addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(window.location.href)
+                etat.textContent = 'Lien copié dans le presse-papiers.'
+            } catch {
+                etat.textContent = `Lien de cette configuration : ${window.location.href}`
+            }
+        })
+
+        afficher()
+    }
+</script>
+<style>
+    .sans-js {
+        background-color: var(--background-light);
+        border-left: 4px solid var(--msb-yellow);
+        padding: 1rem 1.25rem;
+    }
+
+    /* Liens dans le texte : soulignés, comme dans les textes rédigés */
+    .sans-js a,
+    .a-venir a {
+        text-decoration: underline;
+    }
+
+    .etape:not(:last-child) {
+        margin-bottom: 2rem;
+    }
+
+    .etape-titre {
+        color: var(--text-strong);
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+    }
+
+    .modele-choisi {
+        color: var(--msb-blue);
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+
+    .a-venir {
+        background-color: var(--background-light);
+        border-left: 4px solid var(--msb-yellow);
+        padding: 1rem 1.25rem;
+    }
+
+    .a-venir[hidden],
+    .formulaire[hidden],
+    .etape[hidden] {
+        display: none;
+    }
+
+    /* Listes déroulantes : deux par ligne sur grand écran, une sur téléphone */
+    .champs {
+        display: grid;
+        gap: 0.75rem 1.5rem;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+        margin-bottom: 1rem;
+    }
+
+    .champ-libelle {
+        color: var(--text-strong);
+        display: block;
+        font-size: 1rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+
+    .liste {
+        appearance: auto;
+        background-color: #fff;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        color: var(--text-strong);
+        font-size: 1rem;
+        min-height: 2.5em;
+        padding: calc(0.5em - 1px) 0.5em;
+        width: 100%;
+    }
+
+    .liste:hover {
+        border-color: var(--border-hover);
+    }
+
+    .options {
+        border: none;
+        margin-bottom: 1rem;
+        padding: 0;
+    }
+
+    .option {
+        align-items: flex-start;
+        display: flex;
+        gap: 0.5rem;
+        padding: 0.25rem 0;
+    }
+
+    .option input {
+        accent-color: var(--msb-blue);
+        flex: none;
+        height: 1.125rem;
+        margin-top: 0.2rem;
+        width: 1.125rem;
+    }
+
+    .option label {
+        color: var(--text-strong);
+        cursor: pointer;
+    }
+
+    /* Libellés longs : retour à la ligne permis (375 px) */
+    .bouton {
+        height: auto;
+        min-height: 2.5em;
+        white-space: normal;
+    }
+
+    /* Carte de la fiche : style des cartes du blog, filet supérieur jaune */
+    .carte {
+        background-color: var(--background-light);
+        border-radius: var(--radius);
+        border-top: 4px solid var(--msb-yellow);
+        box-shadow: var(--shadow);
+        color: var(--text-dark);
+        padding: 1.25rem 1.5rem;
+    }
+
+    .carte-titre {
+        color: var(--msb-blue);
+        font-size: 1.5rem;
+        font-weight: 600;
+        line-height: 1.125;
+        margin-bottom: 0.25rem;
+    }
+
+    .carte-code {
+        margin-bottom: 1rem;
+    }
+
+    .resume {
+        display: grid;
+        gap: 0.25rem 1rem;
+        grid-template-columns: max-content 1fr;
+        margin-bottom: 1.25rem;
+    }
+
+    .resume :global(dt) {
+        color: var(--text-strong);
+        font-weight: 700;
+    }
+
+    .resume :global(dd) {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 768px) {
+        .resume {
+            grid-template-columns: 1fr;
+        }
+
+        .resume :global(dd) {
+            margin-bottom: 0.5rem;
+        }
+    }
+
+    .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .etat {
+        font-size: 0.9375rem;
+        margin-top: 0.75rem;
+        min-height: 1.5em;
+        overflow-wrap: anywhere;
+    }
+</style>

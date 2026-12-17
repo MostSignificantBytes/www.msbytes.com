@@ -1,0 +1,26 @@
+---
+// Catalogue : une page statique par modèle (/catalogue/<identifiant>/), identifiant = nom du fichier de
+// src/data/catalogue/. Page en français uniquement (pas de version anglaise : hreflang fr et x-default seulement).
+import Layout from '../../layouts/Layout.astro'
+import Cadre from '../../components/catalogue/Cadre.astro'
+import SelecteurModele from '../../components/catalogue/SelecteurModele.astro'
+import FicheModele from '../../components/catalogue/FicheModele.astro'
+import { getModeles, SITE_TITLE } from '../../utils/site.js'
+
+export async function getStaticPaths() {
+    const modeles = await getModeles()
+    return modeles.map((modele) => ({ params: { modele: modele.id }, props: { modele, modeles } }))
+}
+
+const { modele, modeles } = Astro.props
+const path = `/catalogue/${modele.id}/`
+const description = modele.statut === 'complet'
+    ? `Fiche technique du ${modele.nom} (${modele.constructeur} ${modele.reference}) : caractéristiques, configurations au choix et options.`
+    : `${modele.nom} (${modele.constructeur} ${modele.reference}) : fiche technique à venir.`
+---
+<Layout language="fr" path={path} alternates={{ fr: path, en: null }} title={`${modele.nom} - Catalogue | ${SITE_TITLE}`} description={description}>
+    <Cadre titre="Catalogue">
+        <SelecteurModele slot="modeles" titre="Modèles" modeles={modeles} actif={modele.id} lien={(id) => `/catalogue/${id}/`} />
+        <FicheModele modele={modele} />
+    </Cadre>
+</Layout>
