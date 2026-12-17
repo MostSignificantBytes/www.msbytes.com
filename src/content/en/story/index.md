@@ -3,6 +3,8 @@ templateKey: about-page
 language: en
 slug: +story
 title: Our story
+seoTitle: "Our story since 2018 | MSB"
+seoDescription: "MSB's milestones since 2018: growth, capital increases, our own datacenter infrastructure and the acquisition of CSI Informatique."
 ---
 ## 2018
 

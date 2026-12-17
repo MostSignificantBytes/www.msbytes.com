@@ -2,7 +2,9 @@
 templateKey: index-page
 slug: +
 language: fr
-title: Most Significant Bytes
+title: MSB – Most Significant Bytes
+seoTitle: "MSB – Most Significant Bytes, intégrateur réseau et Wi-Fi"
+seoDescription: "MSB, intégrateur réseau basé à Paris, intervient en France et en Europe : audit, conception, installation et maintenance de Wi-Fi, LAN, sécurité et ToIP."
 image: /img/20110928_brussels_spot-5.jpg
 heading: Network neat work.
 mainpitch:

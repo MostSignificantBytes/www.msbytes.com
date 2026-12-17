@@ -4,6 +4,7 @@ language: fr
 identifier: new-website
 slug: +blog+2022-04-29-new-website
 title: Nouveau site web
+seoDescription: "MSB présente la troisième version de son site : plus rapide, adaptée aux smartphones et tablettes, en français et en anglais, sur l'architecture Jamstack."
 date: 2022-04-29T21:29:56.158Z
 description: Bienvenue sur notre nouveau site web !
 featuredpost: false

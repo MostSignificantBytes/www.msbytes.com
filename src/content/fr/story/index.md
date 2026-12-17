@@ -3,6 +3,8 @@ templateKey: about-page
 language: fr
 slug: +story
 title: Notre histoire
+seoTitle: "Notre histoire depuis 2018 | MSB"
+seoDescription: "Les étapes de MSB depuis sa création en 2018 : croissance, augmentations de capital, infrastructures en datacenter et acquisition de CSI Informatique."
 ---
 ## 2018
 
