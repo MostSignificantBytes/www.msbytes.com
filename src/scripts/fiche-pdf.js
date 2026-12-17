@@ -6,7 +6,10 @@
 // - fiche générale (config absente) : listes « au choix » et options.
 // Charte MSB : A4 portrait, marges 2,5 cm en haut et en bas, 2 cm sur les côtés, texte 10 pt #101820, titre bleu,
 // sous-titre gris, filet jaune, un titre numéroté par tableau (jamais séparé de son tableau), en-tête et pied de page.
-import { typo, ficheConfiguration, ficheGenerale, codeConfiguration, referenceDocument } from '../utils/catalogue.js'
+import { typo as typoSite, ficheConfiguration, ficheGenerale, codeConfiguration, referenceDocument } from '../utils/catalogue.js'
+
+// Typographie du PDF : celle du site, plus l'apostrophe typographique (charte, 5.6)
+const typo = (texte) => typoSite(texte).replace(/'/g, '\u2019')
 
 const CM = 72 / 2.54
 const BLEU = '#003399'
