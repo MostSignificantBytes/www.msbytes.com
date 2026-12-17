@@ -4,9 +4,10 @@
 import FullWidthImage from '../FullWidthImage.astro'
 import { media } from '../../utils/site.js'
 
-const { titre } = Astro.props
+// image : image du bandeau (chemin dans src/assets/img), propre à chaque page
+const { titre, image = '/img/20261217_catalogue_ville-nuit_1.jpg' } = Astro.props
 ---
-<FullWidthImage img={media('/img/data-center.jpg')} title={titre} height={300} imgPosition="center" eager />
+<FullWidthImage img={media(image)} title={titre} imgPosition="center" ratio="16/9" eager />
 <section class="section">
     <div class="container">
         <div class="cols catalogue-cols">

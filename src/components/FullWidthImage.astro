@@ -2,9 +2,11 @@
 // Bandeau image pleine largeur (hauteur maximale 400 px), avec titre et sous-titre superposés.
 // AVIF (navigateurs récents) puis WebP ; qualité 55 : en AVIF, rendu équivalent au WebP de qualité 80
 // pour environ deux fois moins de poids.
+// ratio (facultatif, par exemple « 16/9 ») : proportion imposée au bandeau, image recadrée ; utile pour une image
+// très large, qui donnerait sinon un bandeau plus bas que les autres (la hauteur reste plafonnée à height).
 import { Picture } from 'astro:assets'
 
-const { img, title, subheading, height = 400, imgPosition = 'top left', eager = false } = Astro.props
+const { img, title, subheading, height = 400, imgPosition = 'top left', ratio, eager = false } = Astro.props
 const widths = [750, 1080, 1366, 1920].filter((w) => w < img.width).concat(Math.min(img.width, 1920))
 ---
 <div class="hero">
@@ -17,7 +19,7 @@ const widths = [750, 1080, 1366, 1920].filter((w) => w < img.width).concat(Math.
         quality={55}
         loading={eager ? 'eager' : 'lazy'}
         fetchpriority={eager ? 'high' : undefined}
-        style={`max-height:${height}px;object-position:${imgPosition}`}
+        style={`max-height:${height}px;object-position:${imgPosition}${ratio ? `;aspect-ratio:${ratio}` : ''}`}
     />
     {(title || subheading) && (
         <div class="hero-text">
