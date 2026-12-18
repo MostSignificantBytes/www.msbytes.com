@@ -53,13 +53,15 @@ const ETIQUETTES = {
 const etiquette = (cle) => ({ ...ETIQUETTES[cle], bold: true, fontSize: 8 })
 
 // Tableau à deux colonnes égales, texte 9 pt, sans en-tête de colonnes : filets bleus en haut et en bas, filets
-// horizontaux fins entre les lignes (5 pt), colonne des caractéristiques en bleu gras sur bleu pâle, pas de filet vertical
+// horizontaux fins entre les lignes (5 pt), colonne des caractéristiques en bleu gras sur bleu pâle, valeurs sur lignes
+// alternées (blanc, bleu clair), pas de filet vertical
 const PALE = '#E6EBF5'
+const ALTERNE = '#F5F7FB'
 const DISPOSITION = {
     hLineWidth: (i, node) => (i === 0 || i === node.table.body.length ? 1 : 0.5),
     hLineColor: (i, node) => (i === 0 || i === node.table.body.length ? BLEU : FILET),
     vLineWidth: () => 0,
-    fillColor: (ligne, node, colonne) => (colonne === 0 ? PALE : null),
+    fillColor: (ligne, node, colonne) => (colonne === 0 ? PALE : ligne % 2 === 1 ? ALTERNE : null),
     paddingLeft: () => 6,
     paddingRight: () => 6,
     paddingTop: () => 5,
