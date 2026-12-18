@@ -9,7 +9,7 @@
     "source": { "fichier": "V740BU-2 DM_v3.1.pdf", "version": "3.1", "date": "2026-11" },
     "document": { "version": "1.0", "classification": "Public" },
     "notes": [
-        "Répartition des barrettes (2 × 8, 2 × 16, 2 × 32 Go) : hypothèse à confirmer.",
+        "Configurations de mémoire (1 × 16, 2 × 8, 1 × 32, 2 × 16, 2 × 32 Go) : demandées le 18/12/2026 ; base 2 × 8 Go à confirmer.",
         "Capacités de SSD proposées (256 Go à 2 To) : à confirmer.",
         "Configuration de base : à confirmer."
     ],
@@ -28,11 +28,13 @@
         "memoire": {
             "libelle": "Mémoire vive",
             "param": "r",
-            "base": "16",
+            "base": "2x8",
             "valeurs": [
-                { "id": "16", "code": "16", "libelle": "16 Go DDR5", "details": { "barrettes": "2 × 8 Go" } },
-                { "id": "32", "code": "32", "libelle": "32 Go DDR5", "details": { "barrettes": "2 × 16 Go" } },
-                { "id": "64", "code": "64", "libelle": "64 Go DDR5", "details": { "barrettes": "2 × 32 Go" } }
+                { "id": "1x16", "code": "1X16", "libelle": "16 Go DDR5 (1 × 16 Go)" },
+                { "id": "2x8", "code": "2X8", "libelle": "16 Go DDR5 (2 × 8 Go)" },
+                { "id": "1x32", "code": "1X32", "libelle": "32 Go DDR5 (1 × 32 Go)" },
+                { "id": "2x16", "code": "2X16", "libelle": "32 Go DDR5 (2 × 16 Go)" },
+                { "id": "2x32", "code": "2X32", "libelle": "64 Go DDR5 (2 × 32 Go)" }
             ]
         },
         "stockage": {
@@ -60,17 +62,16 @@
             "param": "c",
             "base": "c2",
             "valeurs": [
-                { "id": "c2", "code": "C2", "libelle": "Webcam 2 Mpx Full HD", "details": { "hello": "Non" } },
-                { "id": "c5", "code": "C5", "libelle": "Webcam 5 Mpx Windows Hello avec détection de présence", "details": { "hello": "Reconnaissance faciale Windows Hello" } }
+                { "id": "c2", "code": "C2", "libelle": "Webcam 2 Mpx Full HD", "details": { "hello": "Non", "obturateur": "Obturateur physique de la webcam" } },
+                { "id": "c5", "code": "C5", "libelle": "Webcam 5 Mpx Windows Hello avec détection de présence", "details": { "hello": "Reconnaissance faciale Windows Hello", "obturateur": "Non" } }
             ]
         }
     },
     "options": [
         { "id": "k", "code": "K", "libelle": "Clavier rétroéclairé", "valeur": "Clavier isolé multilingue format A4, rétroéclairé blanc" },
-        { "id": "s", "code": "S", "libelle": "Pavé tactile sécurisé", "valeur": "Pavé tactile sécurisé Microsoft Precision, gestes multipoints" },
         { "id": "d", "code": "D", "libelle": "USB-C avec DisplayPort 1.4 et Power Delivery", "valeur": "1 × USB-C 3.2 Gen 2 avec DisplayPort 1.4 et Power Delivery (alimentation)" },
         { "id": "a", "code": "A", "libelle": "Chargeur USB-C 65 W", "valeur": "Chargeur USB-C 65 W (20 V, 3,25 A), 100 à 240 V" },
-        { "id": "f", "code": "F", "libelle": "Lecteur d'empreintes", "valeur": "Lecteur d'empreintes digitales" }
+        { "id": "f", "code": "F", "libelle": "Lecteur d'empreinte digitale", "valeur": "Lecteur d'empreinte digitale" }
     ],
     "sections": [
         {
@@ -86,8 +87,7 @@
         {
             "titre": "Processeur et carte graphique",
             "lignes": [
-                { "libelle": "Processeur", "choix": "processeur" },
-                { "libelle": "Fréquence", "depend": "processeur", "champ": "frequence" },
+                { "libelle": "Processeur", "choix": "processeur", "precision": "frequence" },
                 { "libelle": "Carte graphique", "valeur": "AMD Radeon Graphics (intégrée)" },
                 { "libelle": "Fonctions graphiques", "valeur": "DirectX 12, FidelityFX Super Resolution (FSR), HDR selon l'écran" }
             ]
@@ -96,8 +96,7 @@
             "titre": "Mémoire et stockage",
             "lignes": [
                 { "libelle": "Mémoire vive", "choix": "memoire" },
-                { "libelle": "Barrettes", "depend": "memoire", "champ": "barrettes" },
-                { "libelle": "Emplacements mémoire", "valeur": "2 emplacements SO-DIMM DDR5, double canal, 64 Go au plus" },
+                { "libelle": "Emplacements mémoire", "valeur": "2 emplacements SO-DIMM DDR5, double canal, extensible jusqu'à 64 Go" },
                 { "libelle": "Stockage", "choix": "stockage" },
                 { "libelle": "Format du SSD", "valeur": "M.2 2280, PCIe Gen4 x4" }
             ]
@@ -105,9 +104,9 @@
         {
             "titre": "Écran, webcam et audio",
             "lignes": [
-                { "libelle": "Écran", "valeur": "14 pouces (35,56 cm) FHD+, 1 920 × 1 200, format 16:10" },
+                { "libelle": "Écran", "valeur": "14 pouces FHD+, 1 920 × 1 200, format 16:10" },
                 { "libelle": "Webcam", "choix": "webcam" },
-                { "libelle": "Obturateur", "valeur": "Obturateur physique de la webcam" },
+                { "libelle": "Obturateur", "depend": "webcam", "champ": "obturateur" },
                 { "libelle": "Audio", "valeur": "Audio haute définition, Sound Blaster Studio" },
                 { "libelle": "Haut-parleurs et microphones", "valeur": "2 haut-parleurs, microphones intégrés en réseau" }
             ]
@@ -135,7 +134,7 @@
             "titre": "Clavier et ergonomie",
             "lignes": [
                 { "libelle": "Clavier", "valeur": "Clavier isolé multilingue format A4", "option": "k" },
-                { "libelle": "Pavé tactile", "valeur": "Pavé tactile Microsoft Precision, gestes multipoints", "option": "s" },
+                { "libelle": "Pavé tactile", "valeur": "Pavé tactile Microsoft Precision, gestes multipoints" },
                 { "libelle": "Charnière", "valeur": "Ouverture à 180°" },
                 { "libelle": "Refroidissement", "valeur": "Double ventilateur" }
             ]
@@ -154,7 +153,7 @@
             "lignes": [
                 { "libelle": "Puce de sécurité", "valeur": "TPM 2.0" },
                 { "libelle": "Reconnaissance faciale", "depend": "webcam", "champ": "hello" },
-                { "libelle": "Lecteur d'empreintes", "valeur": "Non", "option": "f" },
+                { "libelle": "Lecteur d'empreinte digitale", "valeur": "Non", "option": "f" },
                 { "libelle": "Antivol", "valeur": "Encoche de sécurité Kensington" }
             ]
         },
@@ -166,7 +165,7 @@
                 { "libelle": "Châssis", "valeur": "Capot et fond en métal" },
                 { "libelle": "Robustesse", "valeur": "MIL-STD-810H" },
                 { "libelle": "Système d'exploitation", "valeur": "Windows 11 64 bits" },
-                { "libelle": "Certifications", "valeur": "Windows 11, HDMI, Energy Star 9.0" }
+                { "libelle": "Certifications", "valeur": "Windows 11, HDMI, Energy Star 9.0, REACH, RoHS, WEEE" }
             ]
         }
     ]

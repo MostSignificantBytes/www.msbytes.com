@@ -37,7 +37,7 @@ const PROFILS = {
     'téléphone d\'entrée de gamme (processeur ÷ 6, 4G)': { viewport: { width: 375, height: 812 }, cpu: 6, reseau: { latency: 85, downloadThroughput: (9 * 1024 * 1024) / 8, uploadThroughput: (1.5 * 1024 * 1024) / 8 } },
 }
 const DOCUMENTS = {
-    configuration: { url: '/configurateur/?m=v740bu-2&p=r7&r=32&s=1t&w=w7&c=c5&o=kd', bouton: 'Télécharger la fiche (PDF)' },
+    configuration: { url: '/configurateur/?m=v740bu-2&p=r7&r=2x16&s=1t&w=w7&c=c5&o=kd', bouton: 'Télécharger la fiche (PDF)' },
     generale: { url: '/catalogue/v740bu-2/', bouton: 'Télécharger la fiche générale (PDF)' },
 }
 

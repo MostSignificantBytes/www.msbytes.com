@@ -47,7 +47,7 @@ const valeurChoisie = (modele, cle, config) => {
     return liste.valeurs.find((v) => v.id === config.choix[cle]) || liste.valeurs.find((v) => v.id === liste.base)
 }
 
-// Lecture de l'adresse : ?m=v740bu-2&p=r7&r=32&s=1t&w=w7&c=c5&o=kd ; valeur inconnue → configuration de base.
+// Lecture de l'adresse : ?m=v740bu-2&p=r7&r=2x16&s=1t&w=w7&c=c5&o=kd ; valeur inconnue → configuration de base.
 export const lireConfiguration = (modele, params) => {
     const config = configurationBase(modele)
     for (const [cle, liste] of Object.entries(modele.choix)) {
@@ -68,7 +68,7 @@ export const ecrireConfiguration = (id, modele, config) => {
     return params.toString()
 }
 
-// Code de configuration : « R7-32-1T-W7-C5-KD » (codes des choix, puis lettres des options).
+// Code de configuration : « R7-2X16-1T-W7-C5-KD » (codes des choix, puis lettres des options).
 export const codeConfiguration = (modele, config) => {
     const codes = Object.keys(modele.choix).map((cle) => valeurChoisie(modele, cle, config).code)
     const options = modele.options.filter((o) => config.options.includes(o.id)).map((o) => o.code).join('')
@@ -76,12 +76,15 @@ export const codeConfiguration = (modele, config) => {
 }
 
 // Lignes d'une configuration : { titre, lignes: [{ libelle, valeur }] } par section.
+// Libellé d'une valeur au choix sur sa ligne de fiche, avec sa précision éventuelle : « AMD Ryzen 7 160 (2,7 GHz, jusqu'à 4,75 GHz) »
+const libelleValeur = (ligne, v) => (ligne.precision ? `${v.libelle} (${v.details[ligne.precision]})` : v.libelle)
+
 export const ficheConfiguration = (modele, config) =>
     modele.sections.map((section) => ({
         titre: section.titre,
         lignes: section.lignes.map((ligne) => {
             let valeur = ligne.valeur
-            if (ligne.choix) valeur = valeurChoisie(modele, ligne.choix, config).libelle
+            if (ligne.choix) valeur = libelleValeur(ligne, valeurChoisie(modele, ligne.choix, config))
             if (ligne.depend) valeur = valeurChoisie(modele, ligne.depend, config).details[ligne.champ]
             if (ligne.option && config.options.includes(ligne.option)) valeur = modele.options.find((o) => o.id === ligne.option).valeur
             return { libelle: ligne.libelle, valeur }
@@ -93,13 +96,15 @@ export const ficheGenerale = (modele) =>
     modele.sections.map((section) => ({
         titre: section.titre,
         lignes: section.lignes.map((ligne) => {
-            if (ligne.choix) return { libelle: ligne.libelle, valeurs: modele.choix[ligne.choix].valeurs.map((v) => v.libelle), etiquette: 'choix' }
+            if (ligne.choix) return { libelle: ligne.libelle, valeurs: modele.choix[ligne.choix].valeurs.map((v) => libelleValeur(ligne, v)), etiquette: 'choix' }
             if (ligne.depend) {
                 const valeurs = modele.choix[ligne.depend].valeurs.map((v) => `${v.libelle} : ${v.details[ligne.champ]}`)
                 return { libelle: ligne.libelle, valeurs }
             }
             if (ligne.option) {
                 const option = modele.options.find((o) => o.id === ligne.option)
+                // Sans l'option, l'équipement est absent (« Non ») : l'étiquette « En option » suffit, seule la valeur de l'option est montrée
+                if (ligne.valeur === 'Non') return { libelle: ligne.libelle, valeurs: [option.valeur], etiquette: 'option' }
                 return { libelle: ligne.libelle, valeurs: [ligne.valeur, `En option : ${option.valeur}`], etiquette: 'option' }
             }
             return { libelle: ligne.libelle, valeurs: [ligne.valeur] }
@@ -142,6 +147,7 @@ export const controlerRegles = (modele) => {
         if (l.choix && !modele.choix[l.choix]) ecarts.push(`liste « ${l.choix} » inconnue`)
         if (l.depend && !modele.choix[l.depend]?.valeurs.every((v) => v.details?.[l.champ])) ecarts.push(`valeur « ${l.champ} » absente pour « ${l.depend} »`)
         if (l.option && !modele.options.some((o) => o.id === l.option)) ecarts.push(`option « ${l.option} » inconnue`)
+        if (l.precision && !modele.choix[l.choix]?.valeurs.every((v) => v.details?.[l.precision])) ecarts.push(`précision « ${l.precision} » absente pour « ${l.choix} »`)
     }
     for (const [cle, liste] of Object.entries(modele.choix)) {
         if (!liste.valeurs.some((v) => v.id === liste.base)) ecarts.push(`configuration de base absente de « ${cle} »`)

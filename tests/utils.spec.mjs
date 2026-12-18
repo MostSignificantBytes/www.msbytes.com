@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test'
 import fs from 'node:fs'
 import kebabCase from '../src/utils/kebabCase.js'
-import { controlerRegles, typo, lireConfiguration, ecrireConfiguration, codeConfiguration, configurationBase, ficheConfiguration } from '../src/utils/catalogue.js'
+import { controlerRegles, typo, lireConfiguration, ecrireConfiguration, codeConfiguration, configurationBase, ficheConfiguration, ficheGenerale } from '../src/utils/catalogue.js'
 
 // Adresses des pages de mot-clé : mêmes résultats que kebabCase de lodash (remplacé le 26/11/2026).
 test('kebabCase : adresses des mots-clés', () => {
@@ -36,25 +36,32 @@ test('catalogue : modèles conformes aux règles commerciales', () => {
 
 test('catalogue : écarts aux règles détectés', () => {
     const modifie = (f) => { const m = structuredClone(v740); f(m); return controlerRegles(m) }
-    expect(modifie((m) => m.choix.memoire.valeurs.push({ id: '8', code: '8', libelle: '8 Go DDR5', details: { barrettes: '1 × 8 Go' } }))).toContain('mémoire de moins de 16 Go : 8 Go DDR5')
+    expect(modifie((m) => m.choix.memoire.valeurs.push({ id: '1x8', code: '1X8', libelle: '8 Go DDR5 (1 × 8 Go)' }))).toContain('mémoire de moins de 16 Go : 8 Go DDR5 (1 × 8 Go)')
     expect(modifie((m) => m.choix.wifi.valeurs.push({ id: 'w6', code: 'W6', libelle: 'Wi-Fi 6 2x2 et Bluetooth' }))).toContain('Wi-Fi non autorisé : Wi-Fi 6 2x2 et Bluetooth')
     expect(modifie((m) => m.choix.wifi.valeurs.push({ id: 'ax', code: 'AX', libelle: 'Wi-Fi 6E Intel AX210' }))).toContain('Wi-Fi non autorisé : Wi-Fi 6E Intel AX210')
-    expect(modifie((m) => m.choix.webcam.valeurs.push({ id: 'c1', code: 'C1', libelle: 'Webcam 1 Mpx HD', details: { hello: 'Non' } }))).toContain('webcam de moins de 2 Mpx : Webcam 1 Mpx HD')
+    expect(modifie((m) => m.choix.webcam.valeurs.push({ id: 'c1', code: 'C1', libelle: 'Webcam 1 Mpx HD', details: { hello: 'Non', obturateur: 'Non' } }))).toContain('webcam de moins de 2 Mpx : Webcam 1 Mpx HD')
     expect(modifie((m) => { m.sections[8].lignes[0].option = 'f' })).toContain('puce TPM 2.0 absente ou en option')
     expect(modifie((m) => m.sections[7].lignes.push({ libelle: 'Batterie', valeur: 'Lithium-ion 40 Wh' }))).toContain('une seule batterie, sans choix ni option')
     expect(modifie((m) => { m.nom = 'MSB V740BU\u20132' })).toContain('tiret demi-cadratin ou cadratin')
+    expect(modifie((m) => { delete m.choix.processeur.valeurs[0].details })).toContain('précision « frequence » absente pour « processeur »')
 })
 
 test('catalogue : adresse, code de configuration et valeurs dépendantes', () => {
-    const config = lireConfiguration(v740, new URLSearchParams('m=v740bu-2&p=r7&r=32&s=1t&w=w7&c=c5&o=dk'))
-    expect(ecrireConfiguration('v740bu-2', v740, config)).toBe('m=v740bu-2&p=r7&r=32&s=1t&w=w7&c=c5&o=kd')
-    expect(codeConfiguration(v740, config)).toBe('R7-32-1T-W7-C5-KD')
-    expect(codeConfiguration(v740, configurationBase(v740))).toBe('R5-16-512-W6E-C2')
+    const config = lireConfiguration(v740, new URLSearchParams('m=v740bu-2&p=r7&r=2x16&s=1t&w=w7&c=c5&o=dk'))
+    expect(ecrireConfiguration('v740bu-2', v740, config)).toBe('m=v740bu-2&p=r7&r=2x16&s=1t&w=w7&c=c5&o=kd')
+    expect(codeConfiguration(v740, config)).toBe('R7-2X16-1T-W7-C5-KD')
+    expect(codeConfiguration(v740, configurationBase(v740))).toBe('R5-2X8-512-W6E-C2')
     const lignes = ficheConfiguration(v740, config).flatMap((s) => s.lignes)
-    expect(lignes.find((l) => l.libelle === 'Barrettes').valeur).toBe('2 × 16 Go')
+    expect(lignes.find((l) => l.libelle === 'Processeur').valeur).toBe('AMD Ryzen 7 160 (2,7 GHz, jusqu\'à 4,75 GHz)')
+    expect(lignes.find((l) => l.libelle === 'Mémoire vive').valeur).toBe('32 Go DDR5 (2 × 16 Go)')
+    expect(lignes.find((l) => l.libelle === 'Obturateur').valeur).toBe('Non')
     expect(lignes.find((l) => l.libelle === 'Reconnaissance faciale').valeur).toBe('Reconnaissance faciale Windows Hello')
     expect(lignes.find((l) => l.libelle === 'Clavier').valeur).toMatch(/rétroéclairé/)
-    expect(lignes.find((l) => l.libelle === 'Lecteur d\'empreintes').valeur).toBe('Non')
+    expect(lignes.find((l) => l.libelle === 'Lecteur d\'empreinte digitale').valeur).toBe('Non')
+    // Fiche générale : une ligne « Non » modifiable par option ne montre que la valeur de l'option
+    const generale = ficheGenerale(v740).flatMap((s) => s.lignes)
+    expect(generale.find((l) => l.libelle === 'Lecteur d\'empreinte digitale')).toEqual({ libelle: 'Lecteur d\'empreinte digitale', valeurs: ['Lecteur d\'empreinte digitale'], etiquette: 'option' })
+    expect(generale.find((l) => l.libelle === 'Obturateur').valeurs).toEqual(['Webcam 2 Mpx Full HD : Obturateur physique de la webcam', 'Webcam 5 Mpx Windows Hello avec détection de présence : Non'])
 })
 
 test('catalogue : espaces insécables à la française', () => {

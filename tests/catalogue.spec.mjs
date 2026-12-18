@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import { test, expect } from '@playwright/test'
 
-const CONFIG = '/configurateur/?m=v740bu-2&p=r7&r=32&s=1t&w=w7&c=c5&o=kd'
+const CONFIG = '/configurateur/?m=v740bu-2&p=r7&r=2x16&s=1t&w=w7&c=c5&o=kd'
 
 test.describe('Catalogue', () => {
     test('filtres et recherche : compteur et liste', async ({ page }) => {
@@ -39,9 +39,9 @@ test.describe('Catalogue', () => {
         await expect(page.locator('table.fiche')).toHaveCount(10)
         await expect(page.locator('h3.fiche-titre').first()).toHaveText('1. Identification du matériel')
         await expect(page.locator('tbody .etiquette-choix')).toHaveCount(5)
-        await expect(page.locator('tbody .etiquette-option')).toHaveCount(5)
+        await expect(page.locator('tbody .etiquette-option')).toHaveCount(4)
         await page.getByRole('link', { name: 'Configurer ce modèle' }).click()
-        await expect(page).toHaveURL(/\/configurateur\/\?m=v740bu-2&p=r5&r=16&s=512&w=w6e&c=c2$/)
+        await expect(page).toHaveURL(/\/configurateur\/\?m=v740bu-2&p=r5&r=2x8&s=512&w=w6e&c=c2$/)
     })
 
     test('modèle à venir : exclu des moteurs de recherche, modèle complet indexé', async ({ page }) => {
@@ -77,24 +77,24 @@ test.describe('Configurateur', () => {
     test('configuration lue dans l\'adresse, modifiée, rechargée telle quelle', async ({ page }) => {
         await page.goto(CONFIG)
         await expect(page.getByLabel('Processeur')).toHaveValue('r7')
-        await expect(page.getByLabel('Mémoire vive')).toHaveValue('32')
+        await expect(page.getByLabel('Mémoire vive')).toHaveValue('2x16')
         await expect(page.getByLabel('Clavier rétroéclairé')).toBeChecked()
-        await expect(page.getByLabel('Lecteur d\'empreintes')).not.toBeChecked()
-        await expect(page.locator('[data-carte-code]')).toHaveText('R7-32-1T-W7-C5-KD')
+        await expect(page.getByLabel('Lecteur d\'empreinte digitale')).not.toBeChecked()
+        await expect(page.locator('[data-carte-code]')).toHaveText('R7-2X16-1T-W7-C5-KD')
         await expect(page.locator('.modeles a[aria-current="true"]')).toHaveAttribute('href', '/configurateur/?m=v740bu-2')
 
         await page.getByLabel('Stockage').selectOption('2t')
-        await page.getByLabel('Lecteur d\'empreintes').check()
+        await page.getByLabel('Lecteur d\'empreinte digitale').check()
         await expect(page).toHaveURL(/s=2t/)
         await expect(page).toHaveURL(/o=kdf$/)
-        await expect(page.locator('[data-carte-code]')).toHaveText('R7-32-2T-W7-C5-KDF')
+        await expect(page.locator('[data-carte-code]')).toHaveText('R7-2X16-2T-W7-C5-KDF')
         await page.reload()
         await expect(page.getByLabel('Stockage')).toHaveValue('2t')
-        await expect(page.getByLabel('Lecteur d\'empreintes')).toBeChecked()
+        await expect(page.getByLabel('Lecteur d\'empreinte digitale')).toBeChecked()
 
         await page.getByRole('button', { name: 'Revenir à la configuration de base' }).click()
-        await expect(page.locator('[data-carte-code]')).toHaveText('R5-16-512-W6E-C2')
-        await expect(page).toHaveURL(/\?m=v740bu-2&p=r5&r=16&s=512&w=w6e&c=c2$/)
+        await expect(page.locator('[data-carte-code]')).toHaveText('R5-2X8-512-W6E-C2')
+        await expect(page).toHaveURL(/\?m=v740bu-2&p=r5&r=2x8&s=512&w=w6e&c=c2$/)
     })
 
     test('résumé : zone aria-live mise à jour à chaque choix', async ({ page }) => {
@@ -109,7 +109,7 @@ test.describe('Configurateur', () => {
 
     test('valeurs inconnues dans l\'adresse : configuration de base', async ({ page }) => {
         await page.goto('/configurateur/?m=v740bu-2&p=zz&r=8&o=xyz')
-        await expect(page.locator('[data-carte-code]')).toHaveText('R5-16-512-W6E-C2')
+        await expect(page.locator('[data-carte-code]')).toHaveText('R5-2X8-512-W6E-C2')
     })
 
     test('modèle à venir : message, pas de configuration', async ({ page }) => {
@@ -127,7 +127,7 @@ test.describe('Configurateur', () => {
         const telechargement = page.waitForEvent('download')
         await page.getByRole('button', { name: 'Télécharger la fiche (PDF)' }).click()
         const fichier = await telechargement
-        expect(fichier.suggestedFilename()).toMatch(/^\d{8}_MSB_Clevo_V740BU-2_TEC_R7-32-1T-W7-C5-KD\.pdf$/)
+        expect(fichier.suggestedFilename()).toMatch(/^\d{8}_MSB_Clevo_V740BU-2_TEC_R7-2X16-1T-W7-C5-KD\.pdf$/)
         const pdf = fs.readFileSync(await fichier.path())
         expect(pdf.subarray(0, 5).toString()).toBe('%PDF-')
         expect(pdf.length).toBeGreaterThan(10000)

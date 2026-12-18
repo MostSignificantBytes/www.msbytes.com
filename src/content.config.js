@@ -41,6 +41,7 @@ const ligne = z.object({
     libelle: z.string(),
     valeur: z.string().optional(), // valeur fixe, ou valeur sans l'option
     choix: z.string().optional(), // liste « au choix »
+    precision: z.string().optional(), // détail de la valeur choisie ajouté entre parenthèses (details[precision])
     depend: z.string().optional(), // valeur qui dépend d'un choix (details[champ] de la valeur choisie)
     champ: z.string().optional(),
     option: z.string().optional(), // option qui remplace la valeur
