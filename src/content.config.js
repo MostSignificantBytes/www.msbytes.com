@@ -45,6 +45,7 @@ const ligne = z.object({
     depend: z.string().optional(), // valeur qui dépend d'un choix (details[champ] de la valeur choisie)
     champ: z.string().optional(),
     option: z.string().optional(), // option qui remplace la valeur
+    commande: z.string().optional(), // variante fournie sur commande (fiche générale : « Sur commande — … »)
 })
 const catalogue = defineCollection({
     loader: glob({ pattern: '*.json', base: './src/data/catalogue' }),
@@ -69,7 +70,8 @@ const catalogue = defineCollection({
             id: z.string().regex(/^[a-z]$/, 'identifiant d\'option : une lettre'),
             code: z.string().regex(/^[A-Z]$/),
             libelle: z.string(),
-            valeur: z.string(),
+            valeur: z.string(), // valeur de la ligne quand l'option est retenue
+            resume: z.string().optional(), // texte de l'option dans la fiche générale (par défaut : valeur)
         })).optional(),
         sections: z.array(z.object({ titre: z.string(), lignes: z.array(ligne).min(1) })).optional(),
     }).superRefine((modele, ctx) => {

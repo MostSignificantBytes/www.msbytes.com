@@ -98,14 +98,20 @@ export const ficheGenerale = (modele) =>
         lignes: section.lignes.map((ligne) => {
             if (ligne.choix) return { libelle: ligne.libelle, valeurs: modele.choix[ligne.choix].valeurs.map((v) => libelleValeur(ligne, v)), etiquette: 'choix' }
             if (ligne.depend) {
-                const valeurs = modele.choix[ligne.depend].valeurs.map((v) => `${v.libelle} : ${v.details[ligne.champ]}`)
+                // Seules les valeurs qui apportent l'équipement sont montrées (pas de « Webcam 5 Mpx : Non »)
+                const valeurs = modele.choix[ligne.depend].valeurs
+                    .filter((v) => v.details[ligne.champ] !== 'Non')
+                    .map((v) => `${v.libelle} : ${v.details[ligne.champ]}`)
                 return { libelle: ligne.libelle, valeurs }
             }
-            if (ligne.option) {
-                const option = modele.options.find((o) => o.id === ligne.option)
-                // Sans l'option, l'équipement est absent (« Non ») : l'étiquette « En option » suffit, seule la valeur de l'option est montrée
-                if (ligne.valeur === 'Non') return { libelle: ligne.libelle, valeurs: [option.valeur], etiquette: 'option' }
-                return { libelle: ligne.libelle, valeurs: [ligne.valeur, `En option : ${option.valeur}`], etiquette: 'option' }
+            const option = ligne.option && modele.options.find((o) => o.id === ligne.option)
+            // Sans l'option, l'équipement est absent (« Non ») : l'étiquette « Option » suffit, seule l'option est montrée
+            if (option && ligne.valeur === 'Non') return { libelle: ligne.libelle, valeurs: [option.resume ?? option.valeur], etiquette: 'option' }
+            if (option || ligne.commande) {
+                const valeurs = [`De série — ${ligne.valeur}`]
+                if (ligne.commande) valeurs.push(`Sur commande — ${ligne.commande}`)
+                if (option) valeurs.push(`Option : ${option.resume ?? option.valeur}`)
+                return { libelle: ligne.libelle, valeurs, ...(option ? { etiquette: 'option' } : {}) }
             }
             return { libelle: ligne.libelle, valeurs: [ligne.valeur] }
         }),

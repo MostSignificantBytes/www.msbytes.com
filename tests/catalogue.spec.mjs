@@ -37,6 +37,7 @@ test.describe('Catalogue', () => {
         await expect(actif).toHaveAttribute('href', '/catalogue/v740bu-2/')
         await expect(page.locator('h2.nom-modele')).toHaveText('MSB V740BU-2')
         await expect(page.locator('table.fiche')).toHaveCount(10)
+        await expect(page.locator('table.fiche thead')).toHaveCount(0)
         await expect(page.locator('h3.fiche-titre').first()).toHaveText('1. Identification du matériel')
         await expect(page.locator('tbody .etiquette-choix')).toHaveCount(5)
         await expect(page.locator('tbody .etiquette-option')).toHaveCount(4)

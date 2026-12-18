@@ -39,7 +39,7 @@ test('catalogue : écarts aux règles détectés', () => {
     expect(modifie((m) => m.choix.memoire.valeurs.push({ id: '1x8', code: '1X8', libelle: '8 Go DDR5 (1 × 8 Go)' }))).toContain('mémoire de moins de 16 Go : 8 Go DDR5 (1 × 8 Go)')
     expect(modifie((m) => m.choix.wifi.valeurs.push({ id: 'w6', code: 'W6', libelle: 'Wi-Fi 6 2x2 et Bluetooth' }))).toContain('Wi-Fi non autorisé : Wi-Fi 6 2x2 et Bluetooth')
     expect(modifie((m) => m.choix.wifi.valeurs.push({ id: 'ax', code: 'AX', libelle: 'Wi-Fi 6E Intel AX210' }))).toContain('Wi-Fi non autorisé : Wi-Fi 6E Intel AX210')
-    expect(modifie((m) => m.choix.webcam.valeurs.push({ id: 'c1', code: 'C1', libelle: 'Webcam 1 Mpx HD', details: { hello: 'Non', obturateur: 'Non' } }))).toContain('webcam de moins de 2 Mpx : Webcam 1 Mpx HD')
+    expect(modifie((m) => m.choix.webcam.valeurs.push({ id: 'c1', code: 'C1', libelle: 'Webcam 1 Mpx HD', details: { obturateur: 'Non' } }))).toContain('webcam de moins de 2 Mpx : Webcam 1 Mpx HD')
     expect(modifie((m) => { m.sections[8].lignes[0].option = 'f' })).toContain('puce TPM 2.0 absente ou en option')
     expect(modifie((m) => m.sections[7].lignes.push({ libelle: 'Batterie', valeur: 'Lithium-ion 40 Wh' }))).toContain('une seule batterie, sans choix ni option')
     expect(modifie((m) => { m.nom = 'MSB V740BU\u20132' })).toContain('tiret demi-cadratin ou cadratin')
@@ -55,13 +55,22 @@ test('catalogue : adresse, code de configuration et valeurs dépendantes', () =>
     expect(lignes.find((l) => l.libelle === 'Processeur').valeur).toBe('AMD Ryzen 7 160 (2,7 GHz, jusqu\'à 4,75 GHz)')
     expect(lignes.find((l) => l.libelle === 'Mémoire vive').valeur).toBe('32 Go DDR5 (2 × 16 Go)')
     expect(lignes.find((l) => l.libelle === 'Obturateur').valeur).toBe('Non')
-    expect(lignes.find((l) => l.libelle === 'Reconnaissance faciale').valeur).toBe('Reconnaissance faciale Windows Hello')
-    expect(lignes.find((l) => l.libelle === 'Clavier').valeur).toMatch(/rétroéclairé/)
+    expect(lignes.find((l) => l.libelle === 'Reconnaissance faciale')).toBeUndefined()
+    expect(lignes.find((l) => l.libelle === 'Clavier').valeur).toBe('Clavier AZERTY français à touches espacées, de format compact, rétroéclairé blanc')
     expect(lignes.find((l) => l.libelle === 'Lecteur d\'empreinte digitale').valeur).toBe('Non')
     // Fiche générale : une ligne « Non » modifiable par option ne montre que la valeur de l'option
     const generale = ficheGenerale(v740).flatMap((s) => s.lignes)
     expect(generale.find((l) => l.libelle === 'Lecteur d\'empreinte digitale')).toEqual({ libelle: 'Lecteur d\'empreinte digitale', valeurs: ['Lecteur d\'empreinte digitale'], etiquette: 'option' })
-    expect(generale.find((l) => l.libelle === 'Obturateur').valeurs).toEqual(['Webcam 2 Mpx Full HD : Obturateur physique de la webcam', 'Webcam 5 Mpx Windows Hello avec détection de présence : Non'])
+    expect(generale.find((l) => l.libelle === 'Obturateur').valeurs).toEqual(['Webcam 2 Mpx Full HD : Obturateur physique de la webcam'])
+    expect(generale.find((l) => l.libelle === 'Clavier')).toEqual({
+        libelle: 'Clavier',
+        valeurs: [
+            'De série — Clavier AZERTY français à touches espacées, de format compact',
+            'Sur commande — Autres dispositions de clavier selon la langue (QWERTY, QWERTZ…)',
+            'Option : Clavier rétroéclairé blanc',
+        ],
+        etiquette: 'option',
+    })
 })
 
 test('catalogue : espaces insécables à la française', () => {

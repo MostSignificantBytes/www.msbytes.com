@@ -46,35 +46,31 @@ const chargerPdfMake = () => {
 
 const dateCourte = (date) => `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}/${date.getFullYear()}`
 
-// Étiquette « Au choix » ou « En option » dans la colonne Caractéristique
+// Étiquette « Au choix » ou « Option » dans la colonne des caractéristiques
 const ETIQUETTES = {
     choix: { text: '\u00A0Au choix\u00A0', color: BLEU, background: '#E6EBF5' },
-    option: { text: '\u00A0En option\u00A0', color: NOIR, background: JAUNE },
+    option: { text: '\u00A0Option\u00A0', color: NOIR, background: JAUNE },
 }
 const etiquette = (cle) => ({ ...ETIQUETTES[cle], bold: true, fontSize: 8 })
 
-// Tableau à deux colonnes égales, texte 9 pt : en-tête bleu à texte blanc gras centré (6 pt au-dessus et au-dessous),
-// lignes alternées (5 pt), filets horizontaux fins seulement, filet bleu en bas, pas de filet vertical
+// Tableau à deux colonnes égales, texte 9 pt, sans en-tête de colonnes : filets bleus en haut et en bas,
+// lignes alternées (5 pt), filets horizontaux fins entre les lignes, pas de filet vertical
 const DISPOSITION = {
-    hLineWidth: (i, node) => (i === 0 ? 0 : i === node.table.body.length ? 1 : 0.5),
-    hLineColor: (i, node) => (i === node.table.body.length ? BLEU : FILET),
+    hLineWidth: (i, node) => (i === 0 || i === node.table.body.length ? 1 : 0.5),
+    hLineColor: (i, node) => (i === 0 || i === node.table.body.length ? BLEU : FILET),
     vLineWidth: () => 0,
-    fillColor: (ligne) => (ligne === 0 ? BLEU : ligne % 2 === 0 ? ALTERNE : null),
+    fillColor: (ligne) => (ligne % 2 === 1 ? ALTERNE : null),
     paddingLeft: () => 6,
     paddingRight: () => 6,
-    paddingTop: (ligne) => (ligne === 0 ? 6 : 5),
-    paddingBottom: (ligne) => (ligne === 0 ? 6 : 5),
+    paddingTop: () => 5,
+    paddingBottom: () => 5,
 }
 
 const tableau = (lignes) => ({
     table: {
         widths: ['*', '*'],
         dontBreakRows: true,
-        headerRows: 1,
-        body: [
-            [{ text: 'Caractéristique', style: 'entete' }, { text: 'Valeur', style: 'entete' }],
-            ...lignes.map((ligne) => ligne.map((cellule) => ({ ...(typeof cellule === 'string' ? { text: cellule } : cellule), verticalAlignment: 'middle' }))),
-        ],
+        body: lignes.map((ligne) => ligne.map((cellule) => ({ ...(typeof cellule === 'string' ? { text: cellule } : cellule), verticalAlignment: 'middle' }))),
     },
     layout: DISPOSITION,
     fontSize: 9,
@@ -114,14 +110,11 @@ export async function genererFiche({ modele, config, action, fenetre }) {
 
     const introduction = config
         ? [{ text: typo(`Configuration ${code} : ${modele.nom}, ${modele.constructeur} ${modele.reference}.`), margin: [0, 0, 0, 12] }]
-        : [{
-            text: [
-                typo('Fiche générale : toutes les configurations proposées. '),
-                etiquette('choix'), typo(' une valeur parmi la liste ; '),
-                etiquette('option'), typo(' équipement ajouté sur demande.'),
-            ],
-            margin: [0, 0, 0, 12],
-        }]
+        : [
+            { text: typo('Fiche générale : toutes les configurations proposées.'), margin: [0, 0, 0, 4] },
+            { text: [etiquette('choix'), typo(' — Sélectionnez l\'une des possibilités proposées.')], margin: [0, 0, 0, 2] },
+            { text: [etiquette('option'), typo(' — Personnalisez votre équipement selon vos besoins.')], margin: [0, 0, 0, 12] },
+        ]
 
     const definition = {
         pageSize: 'A4',
@@ -145,7 +138,6 @@ export async function genererFiche({ modele, config, action, fenetre }) {
             titre: { fontSize: 28, bold: true, color: BLEU },
             soustitre: { fontSize: 14, color: GRIS, margin: [0, 2, 0, 6] },
             section: { fontSize: 18, bold: true, color: BLEU, margin: [0, 18, 0, 4] },
-            entete: { bold: true, color: '#FFFFFF', alignment: 'center' },
             piedpage: { fontSize: 8, color: GRIS },
         },
         images: { logo: new URL('/pdf/logo-msb.png', window.location.href).href },

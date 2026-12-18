@@ -13,13 +13,27 @@ const path = '/catalogue/'
     <Cadre titre="Catalogue">
         <SelecteurModele slot="modeles" titre="Modèles" modeles={modeles} lien={(id) => `/catalogue/${id}/`} />
         <div class="presentation">
-            <h2 class="presentation-titre">Le matériel MSB</h2>
+            <h2 class="presentation-titre">Matériel MSB</h2>
             <p>
-                Ordinateurs portables de 14 à 17 pouces et Mini PC, sur plateforme Intel ou AMD. Choisissez un modèle
-                dans la liste pour consulter sa fiche technique, puis composez votre configuration dans le
-                <a href="/configurateur/">configurateur</a>.
+                Du portable compact qui vous accompagne dans vos déplacements à la station de travail dédiée à la
+                conception 3D, en passant par le mini PC qui se fait discret sur votre bureau, notre gamme s'adapte à
+                la diversité de vos métiers.
             </p>
-            <p>Tous nos modèles ont une puce TPM 2.0, la plus grande batterie proposée par le constructeur, 16 Go de mémoire vive au minimum, le Wi-Fi 6E ou 7 et une webcam Full HD.</p>
+            <p>
+                MSB s'appuie sur le constructeur taïwanais CLEVO pour proposer une gamme d'ordinateurs portables de 14 à
+                17 pouces et de mini PC, équipés de processeurs Intel ou AMD.
+            </p>
+            <p>
+                Nous accordons une attention particulière au choix des composants, à leur accessibilité et aux
+                possibilités d'évolution du matériel. Selon le modèle, vous pouvez notamment augmenter la mémoire vive
+                ou ajouter un second SSD, pour accompagner l'évolution de vos besoins et prolonger la durée de vie de
+                votre équipement.
+            </p>
+            <!-- Lien sur la même ligne que le texte qui le précède : un retour à la ligne avant la balise est supprimé au build -->
+            <p>
+                Choisissez un modèle dans la liste ci-dessous pour consulter sa fiche technique, puis personnalisez
+                votre ordinateur à l'aide de notre <a href="/configurateur/">configurateur</a>.
+            </p>
             <ul class="presentation-liste">
                 {complets.map((m) => <li><a href={`/catalogue/${m.id}/`}>Fiche technique du {m.nom}</a></li>)}
             </ul>
