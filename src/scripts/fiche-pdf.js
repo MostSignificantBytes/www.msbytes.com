@@ -53,7 +53,7 @@ const ETIQUETTES = {
 const etiquette = (cle) => ({ ...ETIQUETTES[cle], bold: true, fontSize: 8 })
 
 // Tableau à deux colonnes égales, texte 9 pt, sans en-tête de colonnes : filets bleus en haut et en bas, filets
-// horizontaux fins entre les lignes (5 pt), caractéristiques en bleu gras, lignes entières alternées (blanc, bleu clair),
+// horizontaux fins entre les lignes (5 pt), caractéristiques en noir gras, lignes entières alternées (blanc, bleu clair),
 // pas de filet vertical
 const ALTERNE = '#EEF2F9'
 const DISPOSITION = {
@@ -73,7 +73,7 @@ const tableau = (lignes) => ({
         dontBreakRows: true,
         body: lignes.map((ligne) => ligne.map((cellule, colonne) => ({
             ...(typeof cellule === 'string' ? { text: cellule } : cellule),
-            ...(colonne === 0 ? { color: BLEU } : {}),
+            ...(colonne === 0 ? { color: NOIR } : {}),
             verticalAlignment: 'middle',
         }))),
     },

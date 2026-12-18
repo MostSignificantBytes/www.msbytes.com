@@ -18,7 +18,7 @@ const donnees = JSON.stringify(Object.fromEntries(complets.map((m) => [m.id, m])
 const aVenir = Object.fromEntries(modeles.filter((m) => m.statut !== 'complet').map((m) => [m.id, m.nom]))
 ---
 <Layout language="fr" path={path} alternates={{ fr: path, en: null }} title={`Configurateur | ${SITE_TITLE}`} description="Configurateur MSB : choisissez un modèle, composez sa configuration et téléchargez sa fiche technique.">
-    <Cadre image="/img/20261218_configurateur_paris-crepuscule_1.jpg" position="38% center" titre="Configurateur">
+    <Cadre image="/img/20261218_configurateur_champ-etoile_1.jpg" position="center bottom" titre="Configurateur">
         <SelecteurModele slot="modeles" titre="1. Modèle" modeles={modeles} lien={(id) => `/configurateur/?m=${id}`} />
         <noscript>
             <p class="sans-js">Le configurateur a besoin de JavaScript. Consultez les fiches techniques dans le <a href="/catalogue/">catalogue</a>.</p>
