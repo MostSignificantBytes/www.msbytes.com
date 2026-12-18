@@ -18,7 +18,7 @@ const ETIQUETTES = { choix: 'Au choix', option: 'Option' }
                 {section.lignes.map((ligne) => (
                     <tr>
                         <th scope="row">
-                            {typo(ligne.libelle)}
+                            {typo(ligne.libelle)}{' '}
                             {ligne.etiquette && <span class={`etiquette etiquette-${ligne.etiquette}`}>{ETIQUETTES[ligne.etiquette]}</span>}
                         </th>
                         <td>

@@ -8,7 +8,7 @@ import Layout from '../../layouts/Layout.astro'
 import Cadre from '../../components/catalogue/Cadre.astro'
 import SelecteurModele from '../../components/catalogue/SelecteurModele.astro'
 import { getModeles, SITE_TITLE } from '../../utils/site.js'
-import { typo } from '../../utils/catalogue.js'
+import { libelleChoix, typo } from '../../utils/catalogue.js'
 
 const modeles = await getModeles()
 const complets = modeles.filter((m) => m.statut === 'complet')
@@ -38,7 +38,7 @@ const aVenir = Object.fromEntries(modeles.filter((m) => m.statut !== 'complet').
                                 <div class="champ">
                                     <label class="champ-libelle" for={`${m.id}-${cle}`}>{liste.libelle}</label>
                                     <select class="liste" id={`${m.id}-${cle}`} name={liste.param} data-choix={cle}>
-                                        {liste.valeurs.map((v) => <option value={v.id}>{typo(v.libelle)}</option>)}
+                                        {liste.valeurs.map((v) => <option value={v.id}>{typo(libelleChoix(m, cle, v))}</option>)}
                                     </select>
                                 </div>
                             ))}
@@ -76,7 +76,7 @@ const aVenir = Object.fromEntries(modeles.filter((m) => m.statut !== 'complet').
     <script type="application/json" id="modeles-a-venir" is:inline set:html={JSON.stringify(aVenir)} />
 </Layout>
 <script>
-    import { lireConfiguration, ecrireConfiguration, configurationBase, codeConfiguration, typo } from '../../utils/catalogue.js'
+    import { lireConfiguration, ecrireConfiguration, configurationBase, codeConfiguration, libelleChoix, typo } from '../../utils/catalogue.js'
 
     const modeles = JSON.parse(document.getElementById('donnees-configurateur').textContent)
     const aVenir = JSON.parse(document.getElementById('modeles-a-venir').textContent)
@@ -114,7 +114,7 @@ const aVenir = Object.fromEntries(modeles.filter((m) => m.statut !== 'complet').
         const lignesResume = [
             ...Object.entries(modele.choix).map(([cle, liste]) => ({
                 libelle: liste.libelle,
-                valeur: (c) => liste.valeurs.find((v) => v.id === c.choix[cle]).libelle,
+                valeur: (c) => libelleChoix(modele, cle, liste.valeurs.find((v) => v.id === c.choix[cle])),
             })),
             {
                 libelle: 'Options',

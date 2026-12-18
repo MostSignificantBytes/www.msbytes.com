@@ -38,6 +38,7 @@ test.describe('Catalogue', () => {
         await expect(page.locator('h2.nom-modele')).toHaveText('MSB V740BU-2')
         await expect(page.locator('table.fiche')).toHaveCount(10)
         await expect(page.locator('table.fiche thead')).toHaveCount(0)
+        await expect(page.locator('tbody th', { hasText: 'Stockage' }).first()).toHaveText(/^Stockage Au choix$/)
         await expect(page.locator('h3.fiche-titre').first()).toHaveText('1. Identification du matériel')
         await expect(page.locator('tbody .etiquette-choix')).toHaveCount(5)
         await expect(page.locator('tbody .etiquette-option')).toHaveCount(4)
@@ -106,6 +107,9 @@ test.describe('Configurateur', () => {
         await expect(resume).toContainText('Webcam 2\u00A0Mpx Full HD')
         await page.getByLabel('Chargeur USB-C 65 W').check()
         await expect(resume).toContainText('Chargeur USB-C 65\u00A0W')
+        // Fréquence du processeur, comme dans le catalogue : dans la liste et dans le résumé
+        await expect(page.getByLabel('Processeur').locator('option[value="r7"]')).toHaveText('AMD Ryzen 7 160 (2,7\u00A0GHz, jusqu\'à 4,75\u00A0GHz)')
+        await expect(resume).toContainText('AMD Ryzen 7 160 (2,7\u00A0GHz, jusqu\'à 4,75\u00A0GHz)')
     })
 
     test('valeurs inconnues dans l\'adresse : configuration de base', async ({ page }) => {

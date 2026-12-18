@@ -79,6 +79,13 @@ export const codeConfiguration = (modele, config) => {
 // Libellé d'une valeur au choix sur sa ligne de fiche, avec sa précision éventuelle : « AMD Ryzen 7 160 (2,7 GHz, jusqu'à 4,75 GHz) »
 const libelleValeur = (ligne, v) => (ligne.precision ? `${v.libelle} (${v.details[ligne.precision]})` : v.libelle)
 
+// Libellé d'une valeur de la liste cle, avec la même précision que dans les fiches (ex. fréquence du processeur) :
+// listes et résumé du configurateur.
+export const libelleChoix = (modele, cle, v) => {
+    const ligne = modele.sections.flatMap((s) => s.lignes).find((l) => l.choix === cle) ?? {}
+    return libelleValeur(ligne, v)
+}
+
 export const ficheConfiguration = (modele, config) =>
     modele.sections.map((section) => ({
         titre: section.titre,
