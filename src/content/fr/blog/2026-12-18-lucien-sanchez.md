@@ -9,7 +9,7 @@ featuredpost: false
 featuredimage: /img/_MG_5159-2.jpg
 ---
 
-![](/img/_MG_5159-2.jpg)Lucien Sanchez, cofondateur de Most Significant Bytes en 2018 aux côtés de Cédric Babeix, quitte MSB pour aller voguer vers de nouveaux horizons.
+![](/img/_MG_5159-2.jpg)
 
 Nous le remercions pour les années consacrées au développement de l’entreprise et de son expertise dans le Wi-Fi.
 
