@@ -3,7 +3,7 @@ templateKey: blog-post
 language: en
 identifier: lucien-sanchez
 title: Leadership and Wi-Fi division transition
-date: ''
+date: 2024-02-28T19:09:00Z
 description: Lucien Sanchez, who co-founded Most Significant Bytes in 2018 alongside Cédric Babeix, is leaving MSB to sail toward new horizons.
 featuredpost: false
 featuredimage: /img/_MG_5159-2.jpg
