@@ -7,8 +7,6 @@ date: 2024-02-28T19:09:00Z
 description: Lucien Sanchez, who co-founded Most Significant Bytes in 2018 alongside Cédric Babeix, is leaving MSB to sail toward new horizons.
 featuredpost: false
 featuredimage: /img/_MG_5159-2.jpg
-tags:
-  - Lucien Sanchez
 ---
 
 ![](/img/_MG_5159-2.jpg)Lucien Sanchez, who co-founded Most Significant Bytes in 2018 alongside Cédric Babeix, is leaving MSB to sail toward new horizons. 
