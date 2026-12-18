@@ -1,6 +1,6 @@
 ---
-// Fiche technique générale d'un modèle : légende des étiquettes, puis un tableau « Caractéristique - Valeur »
-// par section (titre numéroté). sections : résultat de ficheGenerale() (src/utils/catalogue.js).
+// Fiche technique générale d'un modèle : légende des étiquettes, puis un tableau par section (titre numéroté),
+// sans en-tête de colonnes : la colonne des caractéristiques (en-têtes de ligne) est teintée en bleu pâle. sections : résultat de ficheGenerale() (src/utils/catalogue.js).
 import { typo } from '../../utils/catalogue.js'
 
 const { sections } = Astro.props
@@ -14,12 +14,6 @@ const ETIQUETTES = { choix: 'Au choix', option: 'Option' }
     <section class="fiche-section" aria-labelledby={`section-${i + 1}`}>
         <h3 class="fiche-titre" id={`section-${i + 1}`}>{i + 1}. {section.titre}</h3>
         <table class="fiche" aria-labelledby={`section-${i + 1}`}>
-            <thead>
-                <tr>
-                    <th scope="col">Caractéristique</th>
-                    <th scope="col">Valeur</th>
-                </tr>
-            </thead>
             <tbody>
                 {section.lignes.map((ligne) => (
                     <tr>
@@ -59,9 +53,9 @@ const ETIQUETTES = { choix: 'Au choix', option: 'Option' }
         white-space: nowrap;
     }
 
-    /* Couleurs contrastées (AA) : bleu MSB sur bleu pâle, noir MSB sur jaune */
+    /* Couleurs contrastées (AA) : bleu MSB sur bleu clair (distinct du bleu pâle de la colonne), noir MSB sur jaune */
     .etiquette-choix {
-        background-color: #e6ebf5;
+        background-color: #c7d2ec;
         color: var(--msb-blue);
     }
 
@@ -81,8 +75,10 @@ const ETIQUETTES = { choix: 'Au choix', option: 'Option' }
         margin-bottom: 0.5rem;
     }
 
-    /* Deux colonnes égales, en-tête bleu à texte blanc, lignes alternées, sans filet vertical */
+    /* Deux colonnes égales, sans en-tête de colonnes : filet bleu en haut, colonne des caractéristiques en bleu
+       MSB gras sur bleu pâle, filets horizontaux fins, sans filet vertical */
     .fiche {
+        border-top: 2px solid var(--msb-blue);
         table-layout: fixed;
         width: 100%;
     }
@@ -96,19 +92,10 @@ const ETIQUETTES = { choix: 'Au choix', option: 'Option' }
         width: 50%;
     }
 
-    .fiche thead th {
-        background-color: var(--msb-blue);
-        color: #fff;
-        font-weight: 700;
-    }
-
     .fiche tbody th {
-        color: var(--text-strong);
-        font-weight: 600;
-    }
-
-    .fiche tbody tr:nth-child(even) {
-        background-color: #f5f7fb;
+        background-color: #e6ebf5;
+        color: var(--msb-blue);
+        font-weight: 700;
     }
 
     .fiche tbody tr {
