@@ -1,0 +1,10 @@
+{
+    "reference": "R100AU",
+    "nom": "MSB R100AU",
+    "constructeur": "Clevo",
+    "format": "mini-pc",
+    "taille": null,
+    "plateforme": "Intel",
+    "statut": "a-venir",
+    "source": { "fichier": "R100AU DM_v3.1.pdf" }
+}

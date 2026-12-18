@@ -1,7 +1,7 @@
 ---
 // Chaque lien mène à la page courante dans sa propre langue (français à la racine, anglais sous /en/).
-// Si la page n'existe pas dans une langue (page d'un mot-clé non traduit), le lien mène à la liste des mots-clés
-// de cette langue.
+// Si la page n'existe pas dans une langue, le lien mène à la liste des mots-clés de cette langue (page d'un
+// mot-clé non traduit) ou à son accueil (autres pages, par exemple le catalogue, en français uniquement).
 import navbar from '../data/navbar.js'
 import { languageOfPath, unprefixed, prefix } from '../utils/languages.mjs'
 
@@ -10,7 +10,7 @@ const active = languageOfPath(path)
 const basePath = unprefixed(path)
 const target = (language) => {
     if (!alternates) return prefix(language) + basePath
-    return alternates[language] || prefix(language) + '/tags/'
+    return alternates[language] || prefix(language) + (basePath.startsWith('/tags/') ? '/tags/' : '/')
 }
 ---
 {navbar.map((item) => (

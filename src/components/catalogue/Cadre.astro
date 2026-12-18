@@ -1,0 +1,43 @@
+---
+// Mise en page commune du Catalogue et du Configurateur : bandeau (titre de la page), puis deux colonnes,
+// sélection du modèle à gauche (emplacement « modeles »), contenu du modèle à droite. Colonnes empilées sous 769 px.
+import FullWidthImage from '../FullWidthImage.astro'
+import { media } from '../../utils/site.js'
+
+// image : image du bandeau (chemin dans src/assets/img), propre à chaque page ;
+// position : partie de l'image gardée quand le bandeau la recadre (object-position)
+const { titre, image = '/img/20261218_catalogue_paris-arc-en-ciel_1.jpg', position = 'center bottom' } = Astro.props
+---
+<FullWidthImage img={media(image)} title={titre} imgPosition={position} ratio="16/9" eager />
+<section class="section">
+    <div class="container">
+        <div class="cols catalogue-cols">
+            <div class="col catalogue-gauche">
+                <slot name="modeles" />
+            </div>
+            <div class="col catalogue-droite">
+                <slot />
+            </div>
+        </div>
+    </div>
+</section>
+<style>
+    /* Colonne de gauche : 1/3 sur tablette, 1/4 sur grand écran ; la droite prend le reste */
+    @media (min-width: 769px) {
+        .catalogue-gauche {
+            flex: none;
+            width: 33.3333%;
+        }
+    }
+
+    @media (min-width: 1216px) {
+        .catalogue-gauche {
+            width: 25%;
+        }
+    }
+
+    /* Le contenu de droite peut rétrécir sous la largeur de ses tableaux (pas de débordement) */
+    .catalogue-droite {
+        min-width: 0;
+    }
+</style>

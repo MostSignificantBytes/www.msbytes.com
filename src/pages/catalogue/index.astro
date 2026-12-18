@@ -1,0 +1,65 @@
+---
+// Catalogue : page d'accueil (liste des modèles à gauche, présentation à droite).
+import Layout from '../../layouts/Layout.astro'
+import Cadre from '../../components/catalogue/Cadre.astro'
+import SelecteurModele from '../../components/catalogue/SelecteurModele.astro'
+import { getModeles, SITE_TITLE } from '../../utils/site.js'
+
+const modeles = await getModeles()
+const complets = modeles.filter((m) => m.statut === 'complet')
+const path = '/catalogue/'
+---
+<Layout language="fr" path={path} alternates={{ fr: path, en: null }} title={`Catalogue | ${SITE_TITLE}`} description="Catalogue du matériel MSB : ordinateurs portables et Mini PC, fiches techniques et configurations.">
+    <Cadre titre="Catalogue">
+        <SelecteurModele slot="modeles" titre="Modèles" modeles={modeles} lien={(id) => `/catalogue/${id}/`} />
+        <div class="presentation">
+            <h2 class="presentation-titre">Matériel MSB</h2>
+            <p>
+                Du portable compact qui vous accompagne dans vos déplacements à la station de travail dédiée à la
+                conception 3D, en passant par le mini PC qui se fait discret sur votre bureau, notre gamme s'adapte à
+                la diversité de vos métiers.
+            </p>
+            <p>
+                MSB s'appuie sur le constructeur taïwanais CLEVO pour proposer une gamme d'ordinateurs portables de 14 à
+                17 pouces et de mini PC, équipés de processeurs Intel ou AMD.
+            </p>
+            <p>
+                Nous accordons une attention particulière au choix des composants, à leur accessibilité et aux
+                possibilités d'évolution du matériel. Selon le modèle, vous pouvez notamment augmenter la mémoire vive
+                ou ajouter un second SSD, pour accompagner l'évolution de vos besoins et prolonger la durée de vie de
+                votre équipement.
+            </p>
+            <!-- Lien sur la même ligne que le texte qui le précède : un retour à la ligne avant la balise est supprimé au build -->
+            <p>
+                Choisissez un modèle dans la liste ci-dessous pour consulter sa fiche technique, puis personnalisez
+                votre ordinateur à l'aide de notre <a href="/configurateur/">configurateur</a>.
+            </p>
+            <ul class="presentation-liste">
+                {complets.map((m) => <li><a href={`/catalogue/${m.id}/`}>Fiche technique du {m.nom}</a></li>)}
+            </ul>
+        </div>
+    </Cadre>
+</Layout>
+<style>
+    .presentation p {
+        margin-bottom: 1rem;
+        max-width: 45rem;
+    }
+
+    /* Liens dans le texte : soulignés, comme dans les textes rédigés */
+    .presentation p a {
+        text-decoration: underline;
+    }
+
+    .presentation-titre {
+        color: var(--msb-blue);
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1.125;
+        margin-bottom: 1rem;
+    }
+
+    .presentation-liste a {
+        font-weight: 700;
+    }
+</style>

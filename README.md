@@ -47,6 +47,7 @@ et ajouter `localhost` aux domaines de la clé. L'envoi réel ne fonctionne que 
 | `npm run preview` | Sert `dist/` : http://localhost:4321 |
 | `npm run format` | Formatage du code avec Prettier |
 | `npm test` | Après un build : contrôle des fichiers de `dist/` puis tests d'accessibilité, de navigation et du formulaire (Chromium : `npx playwright install chromium` la première fois) |
+| `node tests/mesures-pdf.mjs [dist] [sortie]` | Après un build : poids chargé au clic, temps de génération des fiches PDF (ordinateur et téléphone simulé), PDF produits ; résultats dans `mesures-pdf/` |
 | `npm run test:visual -- <dist-avant> <dist-après>` | Compare au pixel les pages de deux builds (375, 800, 1 280 px) ; rapport et captures dans `rapport-visuel/` |
 
 Vérification locale avant chaque push : `npm run build && npm run preview`. En cas de résultat incohérent après un changement de configuration Markdown, supprimer le cache `.astro/` et `node_modules/.astro/`.
@@ -65,11 +66,14 @@ Vérification locale avant chaque push : `npm run build && npm run preview`. En 
 | `src/styles/` | Styles communs : `tokens.css` (couleurs, police, rayons), `base.css` (typographie, contenus `.prose`, boutons), `layout.css` (conteneur, sections, grille `.cols` / `.col-…`) ; chaque composant `.astro` porte ses propres styles |
 | `src/utils/` | Langues (`languages.mjs`), chemins (`slugHandler.js`), extrait et médias Markdown (`remark.mjs`), libellés, fonctions communes |
 | `src/data/navbar.js` | Menus FR / EN et lien des mentions légales |
+| `src/data/catalogue/` | Catalogue du matériel : un fichier JSON par modèle (identité, listes au choix, options, sections), source unique des pages Catalogue et Configurateur et des fiches PDF ; schéma et règles commerciales vérifiés au build (`src/content.config.js`) |
+| `src/utils/catalogue.js` | Fonctions du catalogue, communes au build et au navigateur : fiche générale, fiche d'une configuration, adresse et code de configuration, règles commerciales, espaces insécables |
+| `src/scripts/fiche-pdf.js` | Fiches techniques PDF générées dans le navigateur avec pdfmake, chargé au clic seulement (essai) ; polices Liberation Sans et logo dans `public/pdf/` |
 | `src/assets/` | Médias des contenus (`img/`), logos et icônes |
 | `public/` | Fichiers publiés tels quels : back-office (`admin/`), icônes (`img/`), manifeste, robots.txt, service worker de remplacement, vérification Google |
 | `scripts/postbuild.mjs` | Étapes après le build |
 | `scripts/check-dist.mjs` | Contrôle des pages produites : langue, titre, un seul h1, canonical, liens internes, sitemap, back-office |
-| `tests/` | Tests Playwright (`site.spec.mjs` : accessibilité axe WCAG 2.1 AA, navigation, formulaire), comparaison visuelle (`visual.mjs`), serveur statique de test (`serve.mjs`) |
+| `tests/` | Tests Playwright (`site.spec.mjs` : accessibilité axe WCAG 2.1 AA, navigation, formulaire ; `catalogue.spec.mjs` : Catalogue, Configurateur, PDF), comparaison visuelle (`visual.mjs`), serveur statique de test (`serve.mjs`) |
 | `.github/` | Vérifications automatiques des pull requests (`workflows/tests.yml`), Dependabot |
 | `netlify.toml` | Build et en-têtes HTTP Netlify |
 
