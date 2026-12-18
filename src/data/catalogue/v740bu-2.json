@@ -12,8 +12,15 @@
         "Configurations de mémoire (1 × 16, 2 × 8, 1 × 32, 2 × 16, 2 × 32 Go) : demandées le 18/12/2026 ; base 2 × 8 Go à confirmer.",
         "Capacités de SSD proposées (256 Go à 2 To) : à confirmer.",
         "Configuration de base : à confirmer.",
+        "Photos : celles du V740AU4-2 (même châssis V740, version Intel), en attendant des photos du V740BU-2.",
         "Clavier « de format compact » : formulation propre aux modèles 14 pouces (remarque du 18/12/2026)."
     ],
+    "photos": [
+        { "image": "/img/20261218_clevo_v740-trois-quarts_1.png", "alt": "MSB V740BU-2 ouvert, vu de trois quarts" },
+        { "image": "/img/20261218_clevo_v740-face_1.png", "alt": "MSB V740BU-2 ouvert, vu de face" },
+        { "image": "/img/20261218_clevo_v740-dessus_1.png", "alt": "MSB V740BU-2 ouvert, clavier vu de dessus" }
+    ],
+    "apercu": { "processeurs": "AMD Ryzen", "ecran": "Écran FHD+", "batterie": "60 Wh", "poids": "1,30 kg" },
     "choix": {
         "processeur": {
             "libelle": "Processeur",

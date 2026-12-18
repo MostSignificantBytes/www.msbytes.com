@@ -46,6 +46,23 @@ test.describe('Catalogue', () => {
         await expect(page).toHaveURL(/\/configurateur\/\?m=v740bu-2&p=r5&r=2x8&s=512&w=w6e&c=c2$/)
     })
 
+    test('en-tête de la fiche : carrousel des photos, informations clés', async ({ page }) => {
+        await page.goto('/catalogue/v740bu-2/')
+        await expect(page.locator('.infos-modele')).toHaveText('Ordinateur portable 14\u00A0pouces · AMD Ryzen')
+        await expect(page.locator('.apercu li')).toHaveText(['Écran FHD+', '60\u00A0Wh', '1,30\u00A0kg'])
+        const carrousel = page.getByRole('region', { name: 'Photos du MSB V740BU-2' })
+        await expect(carrousel.locator('.diapo img')).toHaveCount(3)
+        const troisieme = carrousel.getByRole('button', { name: /^Photo 3 sur 3/ })
+        await troisieme.click()
+        await expect(troisieme).toHaveAttribute('aria-current', 'true')
+        await carrousel.getByRole('link', { name: 'Agrandir la photo' }).click()
+        const visionneuse = page.locator('[data-visionneuse]')
+        await expect(visionneuse).toBeVisible()
+        await expect(visionneuse.locator('img')).toHaveAttribute('alt', 'MSB V740BU-2 ouvert, clavier vu de dessus')
+        await page.keyboard.press('Escape')
+        await expect(visionneuse).toBeHidden()
+    })
+
     test('modèle à venir : exclu des moteurs de recherche, modèle complet indexé', async ({ page }) => {
         await page.goto('/catalogue/l240ju1/')
         await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')

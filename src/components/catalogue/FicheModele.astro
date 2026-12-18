@@ -1,24 +1,49 @@
 ---
-// Contenu d'un modèle dans le Catalogue (colonne de droite) : photo (emplacement réservé), nom, boutons
-// « Configurer ce modèle » et « Télécharger la fiche générale (PDF) », puis la fiche technique générale.
+// Contenu d'un modèle dans le Catalogue (colonne de droite) : carrousel des photos (ou emplacement réservé), nom,
+// type et processeurs, informations clés avec icônes (écran, batterie, poids), boutons « Configurer ce modèle » et
+// « Télécharger la fiche générale (PDF) », puis la fiche technique générale.
 // Modèle « a-venir » : identité et message « fiche à venir ».
+import Carrousel from './Carrousel.astro'
 import FicheTableaux from './FicheTableaux.astro'
 import { ficheGenerale, libelleTaille, typo } from '../../utils/catalogue.js'
 
 const { modele } = Astro.props
 const complet = modele.statut === 'complet'
+const type = modele.format === 'mini-pc' ? 'Mini PC' : `Ordinateur portable ${libelleTaille(modele)}`
+const apercu = modele.apercu
+// Icônes au trait (24 × 24), dans le style de la loupe du carrousel
+const ICONES = {
+    ecran: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>',
+    batterie: '<rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2M6 10v4M9.5 10v4M13 10v4"/>',
+    poids: '<circle cx="12" cy="5.5" r="2"/><path d="M6.5 9h11l3 11h-17z"/>',
+}
+const infos = apercu ? [['ecran', apercu.ecran], ['batterie', apercu.batterie], ['poids', apercu.poids]] : []
 // Données du modèle pour la génération du PDF (bloc JSON non exécuté)
 const donnees = complet ? JSON.stringify(modele).replace(/</g, '\\u003c') : null
 ---
 <article class="fiche-modele">
-    <p class="surtitre">{complet ? 'Fiche technique générale' : 'Fiche technique à venir'}</p>
     <div class="entete-modele">
-        <div class="photo" role="img" aria-label={`Photo du ${modele.nom} (à venir)`}>
-            <span aria-hidden="true">Photo à venir</span>
-        </div>
+        {modele.photos?.length
+            ? <div class="photos"><Carrousel photos={modele.photos} nom={modele.nom} /></div>
+            : (
+                <div class="photo" role="img" aria-label={`Photo du ${modele.nom} (à venir)`}>
+                    <span aria-hidden="true">Photo à venir</span>
+                </div>
+            )}
         <div class="entete-texte">
+            <p class="surtitre">{complet ? 'Fiche technique générale' : 'Fiche technique à venir'}</p>
             <h2 class="nom-modele">{modele.nom}</h2>
-            <p class="infos-modele">{modele.constructeur} {modele.reference} - {typo(libelleTaille(modele))} - {modele.plateforme}</p>
+            <p class="infos-modele">{typo(type)} · {apercu ? apercu.processeurs : modele.plateforme}</p>
+            {infos.length > 0 && (
+                <ul class="apercu" aria-label="Informations clés">
+                    {infos.map(([cle, texte]) => (
+                        <li>
+                            <svg class="icone" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" set:html={ICONES[cle]} />
+                            {typo(texte)}
+                        </li>
+                    ))}
+                </ul>
+            )}
             {complet && (
                 <>
                     <div class="actions">
@@ -88,9 +113,40 @@ const donnees = complet ? JSON.stringify(modele).replace(/</g, '\\u003c') : null
         max-width: 100%;
     }
 
+    .photos {
+        flex: 0 0 16rem;
+        max-width: 100%;
+    }
+
     .entete-texte {
         flex: 1 1 16rem;
         min-width: 0;
+    }
+
+    /* Informations clés : icône bleue au trait et texte, sur une ligne (retour à la ligne permis) */
+    .apercu {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .apercu li {
+        align-items: center;
+        color: var(--text-strong);
+        display: flex;
+        font-weight: 600;
+        gap: 0.5rem;
+    }
+
+    .icone {
+        color: var(--msb-blue);
+        fill: none;
+        flex: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.75;
     }
 
     .nom-modele {
@@ -102,7 +158,8 @@ const donnees = complet ? JSON.stringify(modele).replace(/</g, '\\u003c') : null
     }
 
     .infos-modele {
-        margin-bottom: 1rem;
+        font-size: 1.125rem;
+        margin-bottom: 0.75rem;
     }
 
     .actions {
@@ -135,6 +192,7 @@ const donnees = complet ? JSON.stringify(modele).replace(/</g, '\\u003c') : null
     }
 
     @media (max-width: 768px) {
+        .photos,
         .photo {
             flex-basis: 100%;
         }

@@ -60,6 +60,10 @@ const catalogue = defineCollection({
         source: z.object({ fichier: z.string(), version: z.string().optional(), date: z.string().optional() }),
         document: z.object({ version: z.string(), classification: z.string() }).optional(),
         notes: z.array(z.string()).optional(),
+        // Photos du carrousel de la fiche (chemin dans src/assets/img et texte de remplacement)
+        photos: z.array(z.object({ image: z.string(), alt: z.string() })).optional(),
+        // En-tête de la fiche : famille de processeurs et informations clés affichées avec une icône
+        apercu: z.object({ processeurs: z.string(), ecran: z.string(), batterie: z.string(), poids: z.string() }).optional(),
         choix: z.record(z.string(), z.object({
             libelle: z.string(),
             param: z.string().regex(/^[a-ln-z]$/, 'paramètre d\'une lettre, autre que m (modèle) et o (options)').refine((p) => p !== 'o'),

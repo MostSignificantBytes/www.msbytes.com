@@ -1,0 +1,201 @@
+---
+// Petit carrousel des photos d'un modèle (en-tête de la fiche). Sans JavaScript : défilement horizontal aimanté
+// (balayage au doigt, flèches du clavier une fois la zone sélectionnée) et lien vers la photo en grand.
+// Avec JavaScript : pastilles (une par photo) et agrandissement dans une fenêtre (élément dialog). Aucune bibliothèque.
+// photos : [{ image, alt }] (image : chemin dans src/assets/img) ; nom : nom du modèle.
+import { Picture, getImage } from 'astro:assets'
+import { media } from '../../utils/site.js'
+
+const { photos, nom } = Astro.props
+const diapos = await Promise.all(
+    photos.map(async (photo) => {
+        const src = media(photo.image)
+        const grand = await getImage({ src, format: 'webp', width: Math.min(src.width, 1400), quality: 80 })
+        return { ...photo, src, grand: grand.src }
+    }),
+)
+---
+<div class="carrousel" role="region" aria-roledescription="carrousel" aria-label={`Photos du ${nom}`} data-carrousel>
+    <ul class="diapos" tabindex="0" aria-label={`Photos du ${nom}, ${diapos.length} vues`} data-diapos>
+        {diapos.map((d, i) => (
+            <li class="diapo" aria-roledescription="diapositive" aria-label={`${i + 1} sur ${diapos.length}`} data-grand={d.grand} data-alt={d.alt}>
+                <Picture src={d.src} alt={d.alt} formats={['avif', 'webp']} widths={[320, 640]} sizes="(max-width: 768px) 100vw, 16rem" quality={70} loading={i === 0 ? 'eager' : 'lazy'} />
+            </li>
+        ))}
+    </ul>
+    <a class="zoom" href={diapos[0].grand} data-zoom aria-label="Agrandir la photo">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6" /></svg>
+    </a>
+    {diapos.length > 1 && (
+        <div class="pastilles" data-pastilles hidden>
+            {diapos.map((d, i) => (
+                <button type="button" class="pastille" aria-label={`Photo ${i + 1} sur ${diapos.length} : ${d.alt}`} aria-current={i === 0 ? 'true' : undefined} data-pastille={i}></button>
+            ))}
+        </div>
+    )}
+    <dialog class="visionneuse" aria-label="Photo agrandie" data-visionneuse>
+        <img src="" alt="" data-grande />
+        <form method="dialog"><button class="button fermer">Fermer</button></form>
+    </dialog>
+</div>
+<script>
+    for (const carrousel of document.querySelectorAll('[data-carrousel]')) {
+        const liste = carrousel.querySelector('[data-diapos]')
+        const diapos = [...liste.children]
+        const pastilles = [...carrousel.querySelectorAll('[data-pastille]')]
+        const zoom = carrousel.querySelector('[data-zoom]')
+        const visionneuse = carrousel.querySelector('[data-visionneuse]')
+        const grande = visionneuse.querySelector('[data-grande]')
+        const mouvementReduit = window.matchMedia('(prefers-reduced-motion: reduce)')
+        let actif = 0
+
+        const activer = (i) => {
+            actif = i
+            pastilles.forEach((p, j) => (j === i ? p.setAttribute('aria-current', 'true') : p.removeAttribute('aria-current')))
+            zoom.href = diapos[i].dataset.grand
+        }
+        carrousel.querySelector('[data-pastilles]')?.removeAttribute('hidden')
+        pastilles.forEach((p, i) =>
+            p.addEventListener('click', () => liste.scrollTo({ left: i * liste.clientWidth, behavior: mouvementReduit.matches ? 'auto' : 'smooth' })))
+        liste.addEventListener('scroll', () => {
+            const i = Math.round(liste.scrollLeft / liste.clientWidth)
+            if (i !== actif && diapos[i]) activer(i)
+        }, { passive: true })
+
+        // Agrandissement : fenêtre modale (Échap ou « Fermer » pour sortir, clic en dehors de la photo aussi)
+        zoom.addEventListener('click', (e) => {
+            e.preventDefault()
+            grande.src = diapos[actif].dataset.grand
+            grande.alt = diapos[actif].dataset.alt
+            visionneuse.showModal()
+        })
+        visionneuse.addEventListener('click', (e) => {
+            if (e.target === visionneuse) visionneuse.close()
+        })
+    }
+</script>
+<style>
+    .carrousel {
+        position: relative;
+    }
+
+    /* Une photo visible à la fois, défilement horizontal aimanté, barre de défilement masquée */
+    .diapos {
+        aspect-ratio: 4 / 3;
+        background-color: #fff;
+        border-radius: var(--radius);
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+    }
+
+    .diapos::-webkit-scrollbar {
+        display: none;
+    }
+
+    .diapos:focus-visible {
+        outline: 2px solid var(--msb-blue);
+        outline-offset: 2px;
+    }
+
+    .diapo {
+        flex: 0 0 100%;
+        scroll-snap-align: start;
+    }
+
+    .diapo :global(picture),
+    .diapo :global(img) {
+        display: block;
+        height: 100%;
+        object-fit: contain;
+        width: 100%;
+    }
+
+    /* Loupe : en bas à droite de la photo */
+    .zoom {
+        align-items: center;
+        background-color: rgba(255, 255, 255, 0.9);
+        border-radius: 50%;
+        bottom: 2.25rem;
+        color: var(--text);
+        display: flex;
+        height: 2rem;
+        justify-content: center;
+        position: absolute;
+        right: 0.25rem;
+        width: 2rem;
+    }
+
+    .zoom:hover,
+    .zoom:focus-visible {
+        color: var(--msb-blue);
+    }
+
+    .zoom svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-width: 1.75;
+    }
+
+    /* Pastilles : traits courts, cible de 24 px de haut (WCAG 2.2, 2.5.8), bleu MSB pour la photo affichée */
+    .pastilles {
+        display: flex;
+        gap: 0.25rem;
+        justify-content: center;
+        margin-top: 0.25rem;
+    }
+
+    .pastilles[hidden] {
+        display: none;
+    }
+
+    .pastille {
+        background: none;
+        border: 0;
+        cursor: pointer;
+        height: 1.5rem;
+        padding: 0;
+        width: 1.75rem;
+    }
+
+    .pastille::before {
+        background-color: #c5cde0;
+        border-radius: 2px;
+        content: '';
+        display: block;
+        height: 4px;
+        margin: 0 auto;
+        width: 1.25rem;
+    }
+
+    .pastille[aria-current='true']::before {
+        background-color: var(--msb-blue);
+    }
+
+    .pastille:focus-visible {
+        outline: 2px solid var(--msb-blue);
+    }
+
+    .visionneuse {
+        border: 0;
+        border-radius: var(--radius);
+        max-height: 90vh;
+        max-width: min(90vw, 70rem);
+        padding: 1rem;
+        text-align: center;
+    }
+
+    .visionneuse::backdrop {
+        background-color: rgba(0, 0, 0, 0.7);
+    }
+
+    .visionneuse img {
+        display: block;
+        margin: 0 auto 0.75rem;
+        max-height: calc(90vh - 6.5rem);
+        max-width: 100%;
+        object-fit: contain;
+    }
+</style>
