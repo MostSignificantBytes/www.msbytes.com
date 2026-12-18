@@ -1,7 +1,6 @@
 ---
-// Fiche technique générale d'un modèle : légende des étiquettes, puis un tableau à deux colonnes par section
-// (caractéristique en en-tête de ligne, valeur). Le titre de la section, sans numéro, est l'en-tête du tableau
-// (légende du tableau contenant le titre h3, blanc sur fond bleu, charte MSB). sections : résultat de ficheGenerale() (src/utils/catalogue.js).
+// Fiche technique générale d'un modèle : légende des étiquettes, puis un tableau « Caractéristique - Valeur »
+// par section (titre numéroté). sections : résultat de ficheGenerale() (src/utils/catalogue.js).
 import { typo } from '../../utils/catalogue.js'
 
 const { sections } = Astro.props
@@ -13,8 +12,14 @@ const ETIQUETTES = { choix: 'Au choix', option: 'Option' }
 </ul>
 {sections.map((section, i) => (
     <section class="fiche-section" aria-labelledby={`section-${i + 1}`}>
-        <table class="fiche">
-            <caption><h3 class="fiche-titre" id={`section-${i + 1}`}>{typo(section.titre)}</h3></caption>
+        <h3 class="fiche-titre" id={`section-${i + 1}`}>{i + 1}. {section.titre}</h3>
+        <table class="fiche" aria-labelledby={`section-${i + 1}`}>
+            <thead>
+                <tr>
+                    <th scope="col">Caractéristique</th>
+                    <th scope="col">Valeur</th>
+                </tr>
+            </thead>
             <tbody>
                 {section.lignes.map((ligne) => (
                     <tr>
@@ -69,20 +74,14 @@ const ETIQUETTES = { choix: 'Au choix', option: 'Option' }
         margin-bottom: 2rem;
     }
 
-    /* En-tête du tableau : titre de la section en blanc gras centré sur fond bleu MSB */
-    .fiche caption {
-        background-color: var(--msb-blue);
-        padding: 0.5rem 0.75rem;
-    }
-
     .fiche-titre {
-        color: #fff;
-        font-size: 1.0625rem;
+        color: var(--msb-blue);
+        font-size: 1.25rem;
         font-weight: 700;
-        text-align: center;
+        margin-bottom: 0.5rem;
     }
 
-    /* Deux colonnes égales, lignes alternées, sans filet vertical */
+    /* Deux colonnes égales, en-tête bleu à texte blanc, lignes alternées, sans filet vertical */
     .fiche {
         table-layout: fixed;
         width: 100%;
@@ -95,6 +94,12 @@ const ETIQUETTES = { choix: 'Au choix', option: 'Option' }
         text-align: left;
         vertical-align: top;
         width: 50%;
+    }
+
+    .fiche thead th {
+        background-color: var(--msb-blue);
+        color: #fff;
+        font-weight: 700;
     }
 
     .fiche tbody th {

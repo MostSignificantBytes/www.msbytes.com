@@ -53,9 +53,8 @@ const ETIQUETTES = {
 }
 const etiquette = (cle) => ({ ...ETIQUETTES[cle], bold: true, fontSize: 8 })
 
-// Tableau à deux colonnes égales, texte 9 pt : en-tête bleu à texte blanc gras centré portant le titre de la section,
-// sans numéro (6 pt au-dessus et au-dessous), lignes alternées (5 pt), filets horizontaux fins seulement,
-// filet bleu en bas, pas de filet vertical
+// Tableau à deux colonnes égales, texte 9 pt : en-tête bleu à texte blanc gras centré (6 pt au-dessus et au-dessous),
+// lignes alternées (5 pt), filets horizontaux fins seulement, filet bleu en bas, pas de filet vertical
 const DISPOSITION = {
     hLineWidth: (i, node) => (i === 0 ? 0 : i === node.table.body.length ? 1 : 0.5),
     hLineColor: (i, node) => (i === node.table.body.length ? BLEU : FILET),
@@ -67,23 +66,31 @@ const DISPOSITION = {
     paddingBottom: (ligne) => (ligne === 0 ? 6 : 5),
 }
 
-// Une section : son tableau, insécable (les tableaux de dix lignes ou moins ne sont jamais coupés, charte, 7.4)
-const LARGEUR = 21 * CM - 4 * CM
-const filet = (couleur, epaisseur) => ({ canvas: [{ type: 'line', x1: 0, y1: 0, x2: LARGEUR, y2: 0, lineWidth: epaisseur, lineColor: couleur }] })
-const section = (titre, lignes) => ({
-    unbreakable: true,
-    margin: [0, 0, 0, 14],
+const tableau = (lignes) => ({
     table: {
         widths: ['*', '*'],
         dontBreakRows: true,
         headerRows: 1,
         body: [
-            [{ text: typo(titre), style: 'entete', colSpan: 2 }, {}],
+            [{ text: 'Caractéristique', style: 'entete' }, { text: 'Valeur', style: 'entete' }],
             ...lignes.map((ligne) => ligne.map((cellule) => ({ ...(typeof cellule === 'string' ? { text: cellule } : cellule), verticalAlignment: 'middle' }))),
         ],
     },
     layout: DISPOSITION,
     fontSize: 9,
+})
+
+// Un titre de section numéroté (Titre 1 du modèle de fiche technique : 18 pt, gras, bleu, filet jaune dessous)
+// et son tableau, insécables : les tableaux de dix lignes ou moins ne sont jamais coupés (charte, 7.4)
+const LARGEUR = 21 * CM - 4 * CM
+const filet = (couleur, epaisseur) => ({ canvas: [{ type: 'line', x1: 0, y1: 0, x2: LARGEUR, y2: 0, lineWidth: epaisseur, lineColor: couleur }] })
+const section = (numero, titre, lignes) => ({
+    unbreakable: true,
+    stack: [
+        { text: typo(`${numero}. ${titre}`), style: 'section' },
+        { ...filet(JAUNE, 1.5), margin: [0, 0, 0, 9] },
+        tableau(lignes),
+    ],
 })
 
 export async function genererFiche({ modele, config, action, fenetre }) {
@@ -98,9 +105,9 @@ export async function genererFiche({ modele, config, action, fenetre }) {
 
     const sections = config
         ? ficheConfiguration(modele, config).map((s, i) =>
-            section(s.titre, s.lignes.map((l) => [{ text: typo(l.libelle), bold: true }, typo(l.valeur)])))
+            section(i + 1, s.titre, s.lignes.map((l) => [{ text: typo(l.libelle), bold: true }, typo(l.valeur)])))
         : ficheGenerale(modele).map((s, i) =>
-            section(s.titre, s.lignes.map((l) => [
+            section(i + 1, s.titre, s.lignes.map((l) => [
                 { text: [typo(l.libelle), ...(l.etiquette ? [' ', etiquette(l.etiquette)] : [])], bold: true },
                 l.valeurs.length > 1 ? { ul: l.valeurs.map(typo), markerColor: GRIS } : typo(l.valeurs[0]),
             ])))
@@ -134,7 +141,8 @@ export async function genererFiche({ modele, config, action, fenetre }) {
         styles: {
             titre: { fontSize: 28, bold: true, color: BLEU },
             soustitre: { fontSize: 14, color: GRIS, margin: [0, 2, 0, 6] },
-            entete: { fontSize: 11, bold: true, color: '#FFFFFF', alignment: 'center' },
+            section: { fontSize: 18, bold: true, color: BLEU, margin: [0, 18, 0, 4] },
+            entete: { bold: true, color: '#FFFFFF', alignment: 'center' },
             piedpage: { fontSize: 8, color: GRIS },
         },
         images: { logo: new URL('/pdf/logo-msb.png', window.location.href).href },
