@@ -1,7 +1,6 @@
 ---
 // Fiche technique générale d'un modèle : légende des étiquettes, puis un tableau par section (titre numéroté),
-// sans en-tête de colonnes : la colonne des caractéristiques (en-têtes de ligne) est teintée en bleu pâle, les valeurs
-// alternent blanc et bleu clair d'une ligne à l'autre. sections : résultat de ficheGenerale() (src/utils/catalogue.js).
+// sans en-tête de colonnes : caractéristiques (en-têtes de ligne) en bleu MSB gras, lignes alternées blanc et bleu clair. sections : résultat de ficheGenerale() (src/utils/catalogue.js).
 import { typo } from '../../utils/catalogue.js'
 
 const { sections } = Astro.props
@@ -77,7 +76,7 @@ const ETIQUETTES = { choix: 'Au choix', option: 'Option' }
     }
 
     /* Deux colonnes égales, sans en-tête de colonnes : filet bleu en haut, colonne des caractéristiques en bleu
-       MSB gras sur bleu pâle, valeurs sur lignes alternées (blanc, bleu clair), filets horizontaux fins, sans filet vertical */
+       MSB gras, lignes entières alternées (blanc, bleu clair), filets horizontaux fins, sans filet vertical */
     .fiche {
         border-top: 2px solid var(--msb-blue);
         table-layout: fixed;
@@ -94,13 +93,12 @@ const ETIQUETTES = { choix: 'Au choix', option: 'Option' }
     }
 
     .fiche tbody th {
-        background-color: #e6ebf5;
         color: var(--msb-blue);
         font-weight: 700;
     }
 
-    .fiche tbody tr:nth-child(even) td {
-        background-color: #f5f7fb;
+    .fiche tbody tr:nth-child(even) {
+        background-color: #eef2f9;
     }
 
     .fiche tbody tr {
